@@ -1,0 +1,29 @@
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#070f26);--panel:light-dark(#fff,#111d3f);--ink:light-dark(#0b1f4b,#e8ecf6);--soft:light-dark(#56627f,#a7b1cc);--line:light-dark(#d6dceb,#24315a);--band:#0b1f4b;--acc:#e0115f;--ok:#1f9d55;--bad:#d7263d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(24px,4vw,32px);margin-top:1.6em}h3{font-size:20px;margin-top:1.2em}
+p,li{max-width:68ch}
+a{color:var(--acc)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.nav{background:var(--band);color:#fff}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;font-size:21px}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--acc);display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.nav nav{display:flex;gap:16px;flex-wrap:wrap}.nav nav a{color:#c9d3ec;text-decoration:none;font-size:15px}.nav nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;border:0}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor}
+.page{padding:32px 0 56px}
+.page article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,40px)}
+.lead{font-size:19px;color:var(--soft)}
+.cta{background:var(--band);color:#fff;border-radius:16px;padding:24px;margin:28px 0;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta p{margin:0;max-width:52ch}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:12px 0}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+footer.site{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--soft);font-size:15px}
+footer.site .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+footer.site a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

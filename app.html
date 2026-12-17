@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vissto · App de informes de inspección y no conformidades</title>
+<meta name="description" content="Haz informes de inspección con fotos, checklists y firmas, y fichas de no conformidad en PDF desde el móvil. Gratis, sin registro y sin subir tus datos.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#111d3f);--ink:light-dark(#0b1f4b,#e8ecf6);--soft:light-dark(#5a6683,#a7b1cc);--line:light-dark(#d6dceb,#24315a);--band:#0b1f4b;--acc:#e0115f;--ok:#1f9d55;--bad:#d7263d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.05;margin:0}
+input,textarea,select,button{font:inherit;font-size:16px;color:inherit}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:22px 0 0}
+header h1{font-size:clamp(26px,5vw,38px)}
+.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;font-size:20px;margin-bottom:10px}.mark{width:30px;height:30px;border-radius:8px;background:var(--acc);display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+header p{margin:8px 0 0;color:#c9d3ec;max-width:62ch;font-size:15px}
+.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+.tabs a{color:#c9d3ec;text-decoration:none;border-radius:10px 10px 0 0;padding:12px 16px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.badge{background:var(--acc);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:6px}
+</style>
+<header><div class="wrap">
+<a href="./" class="brand" aria-label="Vissto, inicio"><span class="mark">V</span>Vissto</a>
+<h1>Informes y no conformidades</h1>
+<p>Informes de inspección con fotos, checklists y firmas, y registro de no conformidades. Todo se guarda solo en este dispositivo.</p>
+<nav class="tabs" aria-label="Secciones"><a href="#informe" id="t-informe">Informe</a><a href="#nc" id="t-nc">No conformidad</a><a href="#registro" id="t-registro">Registro NC<span class="badge" id="b-abiertas" hidden></span></a><a href="#docs" id="t-docs">Mis documentos</a></nav>
+</div></header>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px;box-shadow:0 6px 20px rgba(11,31,75,.08)}
+.card h2{font-size:22px;margin-bottom:6px}
+.sub{color:var(--soft);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+label input,label textarea,label select{margin-top:4px;font-weight:400;color:var(--ink)}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pick{background:var(--acc);color:#fff;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;font-weight:600}
+.pick input{display:none}
+.pri{background:var(--band);color:#fff;border:0;font-weight:600}
+.logo{height:44px;max-width:140px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid var(--line);padding:4px}
+.go{width:100%;background:var(--band);color:#fff;border:0;font-weight:600;font-size:18px;min-height:56px;margin-top:14px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .go,:root:not([data-theme=light]) .pri{background:var(--acc)}}
+:root[data-theme=dark] .go,:root[data-theme=dark] .pri{background:var(--acc)}
+.msg{margin:10px 0 0;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px}
+.bar .st{font-size:14px;color:var(--soft)}
+.bar b{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:20px;color:var(--ink)}
+details.card summary{cursor:pointer;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:20px;min-height:32px;list-style-position:inside}
+</style>
+<main class="wrap" style="padding-bottom:48px">
+<details class="card" id="empresaCard">
+<summary>Tu empresa y logo</summary>
+<p class="sub" style="margin-top:10px">Sale en la cabecera de todos los PDF. Se guarda en este dispositivo.</p>
+<div class="grid">
+<label>Empresa o nombre profesional<input id="empresa" data-cfg placeholder="Nombre de tu empresa"></label>
+<label>Datos de contacto<input id="contacto" data-cfg placeholder="Correo, teléfono o web"></label>
+<label>Responsable / inspector<input id="autor" data-cfg placeholder="Tu nombre"></label>
+<label>Cargo<input id="cargo" data-cfg placeholder="Por ejemplo, técnico de calidad"></label>
+<label>Color de la empresa<input id="color" type="color" data-cfg value="#0b1f4b" style="padding:4px"></label>
+<label>Logo de fondo (marca de agua)<select id="marca" data-cfg><option value="no">No</option><option value="suave" selected>Sí, suave</option><option value="medio">Sí, más visible</option></select></label>
+</div>
+<div class="row" style="margin-top:12px">
+<label class="pick">Subir logo<input id="logoFile" type="file" accept="image/*"></label>
+<img id="logoImg" class="logo" alt="Logo" hidden>
+<button id="logoDel" type="button" hidden>Quitar logo</button>
+</div>
+</details>
+
+<!-- ================= INFORME ================= -->
+<div id="v-informe">
+<div class="bar"><div class="st">Editando <b id="iNumTop"></b> · <span id="iSaved">Sin guardar todavía</span></div>
+<div class="row"><button type="button" id="iNuevo" class="pri">Nuevo informe</button><button type="button" id="iDup">Duplicar</button></div></div>
+<section class="card">
+<h2>Datos de la inspección</h2>
+<div class="grid">
+<label>Nº de informe<input id="i_num" data-k="i"></label>
+<label>Tipo de inspección<select id="i_tipo" data-k="i"><option>Inspección de calidad</option><option>Visita de obra</option><option>Recepción de material</option><option>Auditoría interna</option><option>Inspección de mantenimiento</option><option>Inspección de seguridad</option><option>Revisión final / entrega</option><option>Otro</option></select></label>
+<label class="full">Título del informe<input id="i_tit" data-k="i"></label>
+<label>Proyecto / obra<input id="i_proy" data-k="i"></label>
+<label>Cliente<input id="i_cli" data-k="i"></label>
+<label>Ubicación<input id="i_ubic" data-k="i"></label>
+<label>Fecha<input id="i_fecha" type="date" data-k="i"></label>
+<label>Hora de inicio<input id="i_hini" type="time" data-k="i"></label>
+<label>Hora de fin<input id="i_hfin" type="time" data-k="i"></label>
+<label>Personas presentes<input id="i_asis" data-k="i"></label>
+<label>Condiciones<input id="i_cond" data-k="i"></label>
+<label class="full">Referencias (normas, planos, especificaciones)<input id="i_ref" data-k="i"></label>
+<label class="full">Objeto y alcance<textarea id="i_obj" data-k="i" rows="3"></textarea></label>
+</div>
+</section>
+
+<style>
+.chk{display:grid;gap:10px;margin-top:14px}
+.ci{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ci .t{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.seg button{padding:6px 12px;font-size:14px;min-height:40px}
+.seg button[aria-pressed=true][data-r=ok]{background:var(--ok);color:#fff;border-color:var(--ok)}
+.seg button[aria-pressed=true][data-r=no]{background:var(--bad);color:#fff;border-color:var(--bad)}
+.seg button[aria-pressed=true][data-r=na]{background:#5a6683;color:#fff;border-color:#5a6683}
+.x{min-height:36px;padding:2px 10px;font-size:14px}
+.cres{font-size:14px;color:var(--soft)}
+</style>
+<section class="card">
+<h2>Lista de comprobación</h2>
+<p class="sub">Carga los puntos típicos de cada tipo de inspección y marca cada uno.</p>
+<div class="row"><select id="ckTpl" style="flex:1 1 220px;width:auto"></select><button type="button" id="ckLoad">Cargar lista</button></div>
+<div class="chk" id="chk"></div>
+<div class="row" style="margin-top:10px"><input id="ckNew" placeholder="Añadir otro punto a revisar" style="flex:1 1 220px;width:auto"><button type="button" id="ckAdd">Añadir</button></div>
+<p class="cres" id="ckRes"></p>
+</section>
+
+<style>
+#fotos{display:grid;gap:14px;margin-top:16px}
+.foto{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.foto img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--bg);cursor:pointer}
+.foto .n{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,110px);gap:8px}
+.foto textarea{min-height:70px;margin-top:8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts button{padding:6px 10px;font-size:14px}
+.acts .nc{border-color:var(--acc);color:var(--acc);font-weight:600}
+@media(max-width:600px){.foto{grid-template-columns:minmax(0,1fr)}.f2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.f2 input[type=time]{grid-column:1/-1}}
+.empty{color:var(--soft);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+</style>
+<section class="card">
+<h2>Fotos y hallazgos</h2>
+<p class="sub">Pulsa «Marcar» para dibujar círculos y flechas sobre el defecto. Desde una foto puedes abrir una no conformidad.</p>
+<div class="row">
+<label class="pick">Añadir fotos<input id="file" type="file" accept="image/*" multiple></label>
+<span id="cuenta" class="note" style="margin:0"></span>
+</div>
+<div id="fotos"></div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px;margin-bottom:14px}
+.res div{border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px}
+.res b{display:block;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:30px;line-height:1.1}
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}
+.sig{border:1px solid var(--line);border-radius:10px;padding:10px}
+.sig .pv{height:70px;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;color:#8a93ab;font-size:13px;margin:8px 0;border:1px dashed var(--line)}
+.sig .pv img{max-height:66px;max-width:100%}
+</style>
+<section class="card">
+<h2>Resumen, conclusiones y firmas</h2>
+<div class="res" id="res"></div>
+<div class="grid">
+<label class="full">Conclusiones<textarea id="i_concl" data-k="i" rows="3"></textarea></label>
+<label class="full">Recomendaciones y próximos pasos<textarea id="i_reco" data-k="i" rows="3"></textarea></label>
+<label>Nombre del cliente / receptor<input id="i_firma2" data-k="i" placeholder="Quien recibe el informe"></label>
+</div>
+<div class="sigs" id="iSigs"></div>
+<button class="go" id="genI" type="button">Generar informe PDF</button>
+<p class="msg" id="msgI" role="status"></p>
+</section>
+</div>
+
+<!-- ================= NC ================= -->
+<div id="v-nc" hidden>
+<div class="bar"><div class="st">Editando <b id="nNumTop"></b> · <span id="nSaved">Sin guardar todavía</span></div>
+<div class="row"><button type="button" id="nNuevo" class="pri">Nueva NC</button><button type="button" id="nDup">Duplicar</button></div></div>
+<section class="card">
+<h2>Ficha de no conformidad</h2>
+<p class="sub" id="nOrigen">Elige una plantilla para rellenar los campos típicos, o empieza en blanco.</p>
+<div class="grid">
+<label class="full">Plantilla<select id="plant"><option value="">Elegir plantilla…</option></select></label>
+<label>Nº de NC<input id="n_num" data-k="n"></label>
+<label>Estado<select id="n_est" data-k="n"><option>Abierta</option><option>En tratamiento</option><option>Cerrada</option></select></label>
+<label>Fecha de detección<input id="n_fecha" type="date" data-k="n"></label>
+<label>Hora<input id="n_hora" type="time" data-k="n"></label>
+<label>Detectada por<input id="n_det" data-k="n"></label>
+<label>Origen<select id="n_orig" data-k="n"><option>Inspección</option><option>Inspección de recepción</option><option>Auditoría</option><option>Reclamación de cliente</option><option>Proveedor / subcontrata</option><option>Seguridad y salud</option><option>Otro</option></select></label>
+<label>Clasificación<select id="n_clas" data-k="n"><option>Menor</option><option>Mayor</option><option>Crítica</option></select></label>
+<label>Proyecto / obra<input id="n_proy" data-k="n"></label>
+<label>Cliente<input id="n_cli" data-k="n"></label>
+<label>Ubicación / zona<input id="n_ubic" data-k="n"></label>
+<label>Proceso o actividad afectada<input id="n_proc" data-k="n"></label>
+<label>Responsable (empresa o persona)<input id="n_resp" data-k="n"></label>
+<label class="full">Requisito incumplido (norma, plano, contrato, especificación)<input id="n_req" data-k="n"></label>
+<label class="full">Descripción de la no conformidad<textarea id="n_desc" data-k="n" rows="3"></textarea></label>
+</div>
+</section>
+
+<section class="card">
+<h2>Evidencias</h2>
+<div class="row">
+<label class="pick">Añadir fotos<input id="nfile" type="file" accept="image/*" multiple></label>
+<span id="ncuenta" class="note" style="margin:0"></span>
+</div>
+<div id="nfotos" class="grid" style="margin-top:14px"></div>
+</section>
+
+<section class="card">
+<h2>Tratamiento y cierre</h2>
+<div class="grid">
+<label class="full">Acción inmediata (corrección)<textarea id="n_inm" data-k="n" rows="2"></textarea></label>
+<label class="full">Análisis de causa<textarea id="n_causa" data-k="n" rows="2"></textarea></label>
+<label class="full">Acción correctiva<textarea id="n_corr" data-k="n" rows="2"></textarea></label>
+<label>Responsable de la acción<input id="n_racc" data-k="n"></label>
+<label>Fecha límite<input id="n_lim" type="date" data-k="n"></label>
+<label class="full">Verificación de la eficacia<textarea id="n_verif" data-k="n" rows="2"></textarea></label>
+<label>Fecha de cierre<input id="n_cierre" type="date" data-k="n"></label>
+</div>
+<div class="sigs" id="nSigs"></div>
+<button class="go" id="genN" type="button">Generar ficha de NC en PDF</button>
+<div class="row" style="margin-top:10px"><button id="blank" type="button">Descargar ficha en blanco</button></div>
+<p class="msg" id="msgN" role="status"></p>
+</section>
+</div>
+
+<!-- ================= REGISTRO ================= -->
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;margin:14px 0}
+.kpis div{border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px}
+.kpis b{display:block;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:30px;line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);padding:8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--bg)}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+.venc{color:var(--bad);font-weight:600}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft);font-size:13px}.stack td:empty{display:none}.stack tbody tr{border-bottom:1px solid var(--line)}}
+</style>
+<div id="v-registro" hidden>
+<section class="card">
+<h2>Registro de no conformidades</h2>
+<p class="sub">Todas tus NC con su estado. Las vencidas son las que siguen abiertas con la fecha límite pasada.</p>
+<div class="kpis" id="kpis"></div>
+<div class="row"><select id="rFil" style="flex:1 1 200px;width:auto"><option value="">Todas</option><option>Abierta</option><option>En tratamiento</option><option>Cerrada</option><option value="venc">Vencidas</option></select>
+<input id="rBus" placeholder="Buscar" style="flex:2 1 200px;width:auto"><button type="button" id="rCsv">Exportar a Excel</button></div>
+<div style="overflow-x:auto;margin-top:12px"><table class="stack"><thead><tr><th>Nº</th><th>Fecha</th><th>Descripción</th><th>Clasif.</th><th>Estado</th><th>Límite</th></tr></thead><tbody id="rBody"></tbody></table></div>
+<p class="msg" id="msgR" role="status"></p>
+</section>
+</div>
+
+<!-- ================= DOCUMENTOS ================= -->
+<style>
+.dl{display:grid;gap:10px;margin-top:12px}
+.di{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.di h3{font-size:17px}
+.di p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.di .row button{padding:6px 10px;font-size:14px}
+@media(max-width:600px){.di{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="v-docs" hidden>
+<section class="card">
+<h2>Mis documentos</h2>
+<p class="sub">Todo se guarda solo mientras escribes, en este dispositivo. Haz una copia de seguridad de vez en cuando.</p>
+<div class="row"><input id="dBus" placeholder="Buscar por número, título o proyecto" style="flex:1 1 240px;width:auto">
+<select id="dTipo" style="flex:0 1 180px;width:auto"><option value="">Todos</option><option value="i">Informes</option><option value="n">No conformidades</option></select></div>
+<div class="dl" id="dList"></div>
+<div class="row" style="margin-top:16px"><button type="button" id="bkExp">Descargar copia de seguridad</button>
+<label class="pick" style="background:var(--panel);color:var(--ink);border:1px solid var(--line)">Restaurar copia<input id="bkImp" type="file" accept=".json,application/json"></label></div>
+<p class="msg" id="msgD" role="status"></p>
+</section>
+</div>
+<footer style="text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px"><a href="./" style="color:inherit">Inicio</a> · <a href="plantilla-no-conformidad.html" style="color:inherit">Plantilla de NC</a> · <a href="aviso-legal.html" style="color:inherit">Aviso legal</a> · <a href="privacidad.html" style="color:inherit">Privacidad</a></footer>
+</main>
+
+<!-- ================= MODALES ================= -->
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,10,25,.82);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+.box{background:var(--panel);border-radius:14px;padding:14px;width:min(100%,900px);max-height:100%;overflow:auto}
+.box h3{font-size:20px;margin-bottom:10px}
+.box canvas{display:block;margin:0 auto;touch-action:none;border-radius:8px;max-width:100%}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tools button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.sw{width:44px;padding:0}
+.sw span{display:block;width:22px;height:22px;border-radius:50%;margin:auto;border:2px solid #fff;box-shadow:0 0 0 1px #888}
+</style>
+<div class="ov" id="edOv" hidden role="dialog" aria-modal="true" aria-label="Marcar foto">
+<div class="box"><h3>Marcar la foto</h3>
+<div class="tools" id="edTools">
+<button type="button" data-t="circ" aria-pressed="true">Círculo</button><button type="button" data-t="arrow" aria-pressed="false">Flecha</button><button type="button" data-t="rect" aria-pressed="false">Recuadro</button><button type="button" data-t="free" aria-pressed="false">Mano alzada</button>
+<button type="button" class="sw" data-c="#ff2d55" aria-pressed="true" aria-label="Rojo"><span style="background:#ff2d55"></span></button><button type="button" class="sw" data-c="#ffd400" aria-pressed="false" aria-label="Amarillo"><span style="background:#ffd400"></span></button><button type="button" class="sw" data-c="#ffffff" aria-pressed="false" aria-label="Blanco"><span style="background:#fff"></span></button>
+</div>
+<canvas id="edCv"></canvas>
+<div class="row" style="margin-top:10px;justify-content:space-between"><div class="row"><button type="button" id="edUndo">Deshacer</button><button type="button" id="edClear">Quitar marcas</button></div>
+<div class="row"><button type="button" id="edCancel">Cancelar</button><button type="button" id="edOk" class="pri">Guardar</button></div></div>
+</div></div>
+
+<div class="ov" id="sgOv" hidden role="dialog" aria-modal="true" aria-label="Firmar">
+<div class="box" style="max-width:640px"><h3 id="sgTit">Firma</h3>
+<p class="sub">Firma con el dedo dentro del recuadro.</p>
+<canvas id="sgCv" width="1200" height="440" style="width:100%;background:#fff;border:1px solid var(--line)"></canvas>
+<div class="row" style="margin-top:10px;justify-content:space-between"><button type="button" id="sgClear">Borrar</button>
+<div class="row"><button type="button" id="sgCancel">Cancelar</button><button type="button" id="sgOk" class="pri">Guardar firma</button></div></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const ahora=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const fF=v=>{if(!v)return'';const [y,m,d]=v.split('-');return d+'/'+m+'/'+y};
+const val=id=>$(id).value.trim();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+const ESTADOS=[{k:'ok',t:'Correcto',c:'#1f9d55'},{k:'obs',t:'Observación',c:'#2b6cb0'},{k:'leve',t:'Defecto leve',c:'#e8a317'},{k:'grave',t:'Defecto grave',c:'#d7263d'},{k:'pend',t:'Pendiente',c:'#5a6683'}];
+const est=k=>ESTADOS.find(e=>e.k===k)||ESTADOS[0];
+const RES={ok:{t:'Conforme',c:'#1f9d55'},no:{t:'No conforme',c:'#d7263d'},na:{t:'No aplica',c:'#5a6683'},'':{t:'Sin revisar',c:'#9aa3b8'}};
+const ESTNC={'Abierta':'#d7263d','En tratamiento':'#e8a317','Cerrada':'#1f9d55'};
+
+const CHECKS={
+'Recepción de material':['El albarán coincide con el pedido','Cantidades correctas','Embalaje sin daños','Material sin daños visibles','Referencias y modelos correctos','Certificados y fichas técnicas entregados','Etiquetado y lotes identificados','Almacenamiento adecuado'],
+'Obra y acabados':['Ejecución conforme a plano','Replanteo y cotas correctas','Nivel y aplomado','Acabados sin fisuras ni golpes','Juntas y remates correctos','Limpieza de la zona','Protección de trabajos terminados','Documentación y registros al día'],
+'Seguridad y salud':['Uso de EPI por todo el personal','Protecciones colectivas instaladas','Señalización correcta','Orden y limpieza','Andamios y escaleras en buen estado','Extintores accesibles y revisados','Cuadros eléctricos protegidos','Zonas de paso despejadas'],
+'Instalación eléctrica':['Cableado según esquema','Secciones de cable correctas','Protecciones magnetotérmicas y diferenciales','Puesta a tierra','Conexiones apretadas y sin calentamiento','Canalizaciones y fijaciones','Circuitos identificados','Medidas de aislamiento registradas'],
+'Instalación fotovoltaica':['Estructura según plano y par de apriete','Módulos sin roturas visibles','Grapas y fijaciones correctas','Conectores bien insertados y compatibles','Cableado sujeto y protegido','Puesta a tierra de estructura y marcos','Inversores y cajas identificados','Limpieza y retirada de embalajes'],
+'Mantenimiento general':['Estado general del equipo','Sin ruidos ni vibraciones anómalas','Sin fugas ni pérdidas','Limpieza y lubricación','Elementos de seguridad funcionando','Indicadores y alarmas correctos','Lecturas u horas registradas','Próxima revisión programada'],
+'Entrega final':['Trabajos terminados según contrato','Repasos pendientes resueltos','Limpieza final','Pruebas de funcionamiento realizadas','Documentación final entregada','Manuales y garantías entregados','Llaves y accesos entregados','Conformidad del cliente']};
+$('ckTpl').innerHTML='<option value="">Elegir lista…</option>'+Object.keys(CHECKS).map(k=>`<option>${esc(k)}</option>`).join('');
+
+const PLANTILLAS=[
+ {t:'Material o producto dañado en recepción',proc:'Recepción de materiales',orig:'Inspección de recepción',clas:'Mayor',req:'Pedido, albarán y especificación técnica del producto',desc:'Se recibe material con daños visibles. Indicar cantidad, referencia, lote y tipo de daño.',inm:'Separar y marcar el material como NO CONFORME. No utilizarlo. Comunicar al proveedor con fotos.',corr:'Solicitar reposición o abono al proveedor y reforzar el control en la recepción.'},
+ {t:'Trabajo ejecutado distinto a plano o especificación',proc:'Ejecución',orig:'Inspección',clas:'Mayor',req:'Plano / especificación (indicar referencia y revisión)',desc:'La ejecución no coincide con lo definido en el plano o la especificación. Indicar qué difiere y medidas tomadas.',inm:'Paralizar el trabajo en la zona afectada y señalizarla.',corr:'Corregir según plano. Revisar con el equipo la documentación vigente antes de ejecutar.'},
+ {t:'Defecto de acabado o terminación',proc:'Acabados',orig:'Inspección',clas:'Menor',req:'Especificación de acabados / buena práctica',desc:'Defecto de acabado (fisura, golpe, falta de nivel, mancha…). Indicar zona y dimensiones.',inm:'Marcar la zona y comunicarlo al responsable del trabajo.',corr:'Reparar el defecto y revisar el método de trabajo o la protección de la zona.'},
+ {t:'Falta de documentación o registros',proc:'Documentación y control',orig:'Auditoría',clas:'Menor',req:'Plan de calidad / requisitos contractuales de documentación',desc:'No se dispone del registro o documento exigido (certificado, ficha técnica, registro de control…).',inm:'Solicitar el documento al responsable en un plazo definido.',corr:'Incluir el documento en la lista de comprobación previa a la ejecución o entrega.'},
+ {t:'Incumplimiento de seguridad y salud',proc:'Seguridad y salud',orig:'Seguridad y salud',clas:'Crítica',req:'Plan de seguridad y salud / normativa de prevención aplicable',desc:'Situación de riesgo detectada (falta de protección, EPI, señalización…). Describir el riesgo.',inm:'Detener la actividad hasta eliminar el riesgo. Avisar al responsable de prevención.',corr:'Reforzar la formación y las inspecciones de seguridad en la zona.'},
+ {t:'Equipo de medida sin calibrar o caducado',proc:'Control de equipos',orig:'Auditoría',clas:'Mayor',req:'Procedimiento de control de equipos de medida',desc:'Equipo de medida usado sin calibración vigente. Indicar equipo, número de serie y fecha de caducidad.',inm:'Retirar el equipo de uso y revisar las mediciones hechas con él.',corr:'Calibrar el equipo y llevar un registro de vencimientos.'},
+ {t:'Reclamación de cliente',proc:'Atención al cliente',orig:'Reclamación de cliente',clas:'Mayor',req:'Contrato / requisitos acordados con el cliente',desc:'El cliente comunica una reclamación. Indicar fecha, medio y motivo.',inm:'Acusar recibo al cliente y valorar la reclamación en sitio.',corr:'Resolver la causa y comunicar al cliente la solución y el plazo.'}];
+$('plant').insertAdjacentHTML('beforeend',PLANTILLAS.map((p,i)=>`<option value="${i}">${esc(p.t)}</option>`).join(''));
+
+// ---------- Configuración ----------
+const CFG='informes-cfg';
+try{const c=JSON.parse(localStorage.getItem(CFG)||'{}');document.querySelectorAll('[data-cfg]').forEach(el=>{if(c[el.id]!=null&&c[el.id]!=='')el.value=c[el.id]})}catch(e){}
+document.querySelectorAll('[data-cfg]').forEach(el=>el.addEventListener('input',()=>{try{const o={};document.querySelectorAll('[data-cfg]').forEach(x=>o[x.id]=x.value);localStorage.setItem(CFG,JSON.stringify(o))}catch(e){}}));
+let logo=null;
+try{const l=JSON.parse(localStorage.getItem('informes-logo')||'null');if(l&&l.src)logo=l}catch(e){}
+function guardaLogo(){try{logo?localStorage.setItem('informes-logo',JSON.stringify(logo)):localStorage.removeItem('informes-logo')}catch(e){}}
+function pintaLogo(){$('logoImg').hidden=!logo;$('logoDel').hidden=!logo;if(logo)$('logoImg').src=logo.src}
+$('logoFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;logo=await carga(f,500,true);e.target.value='';guardaLogo();pintaLogo()});
+$('logoDel').addEventListener('click',()=>{logo=null;guardaLogo();pintaLogo()});
+if(!logo)$('empresaCard').open=true;
+
+// ---------- Base de datos local ----------
+let dbp=null,mem=new Map();
+function db(){if(!dbp)dbp=new Promise((ok,ko)=>{try{const r=indexedDB.open('informes-nc',1);r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}).catch(()=>null);return dbp}
+async function tx(mode,fn){const d=await db();if(!d)return fn(null);return new Promise((ok,ko)=>{const t=d.transaction('docs',mode),s=t.objectStore('docs');const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})}
+const dbAll=()=>tx('readonly',s=>s?s.getAll():{result:[...mem.values()]});
+const dbPut=o=>tx('readwrite',s=>s?s.put(o):(mem.set(o.id,o),null));
+const dbDel=id=>tx('readwrite',s=>s?s.delete(id):(mem.delete(id),null));
+let docs=[];
+
+// ---------- Imágenes ----------
+function carga(file,max,png){return new Promise(ok=>{const url=URL.createObjectURL(file);const im=new Image();
+ im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(!png){g.fillStyle='#fff';g.fillRect(0,0,w,h)}g.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);
+  const d=file.lastModified?new Date(file.lastModified):new Date();
+  ok({src:c.toDataURL(png?'image/png':'image/jpeg',.82),fmt:png?'PNG':'JPEG',w,h,hora:p2(d.getHours())+':'+p2(d.getMinutes())})};
+ im.onerror=()=>{URL.revokeObjectURL(url);ok(null)};im.src=url})}
+function ejemplo(grieta){
+ const c=document.createElement('canvas');c.width=800;c.height=600;const g=c.getContext('2d');
+ g.fillStyle='#e9e4da';g.fillRect(0,0,800,430);g.fillStyle='#b7aa95';g.fillRect(0,430,800,170);
+ g.strokeStyle='#cfc6b6';g.lineWidth=2;for(let x=0;x<800;x+=100){g.beginPath();g.moveTo(x,430);g.lineTo(x+60,600);g.stroke()}
+ g.fillStyle='#8a6a48';g.fillRect(560,150,150,280);g.fillStyle='#c9a678';g.beginPath();g.arc(690,300,7,0,7);g.fill();
+ g.fillStyle='#fff';g.fillRect(90,170,90,60);g.strokeStyle='#999';g.strokeRect(90,170,90,60);
+ if(grieta){g.strokeStyle='#5b5048';g.lineWidth=4;g.beginPath();g.moveTo(330,60);g.lineTo(350,140);g.lineTo(335,210);g.lineTo(370,300);g.lineTo(355,380);g.stroke()}
+ g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,190,44);g.fillStyle='#fff';g.font='bold 24px sans-serif';g.fillText('EJEMPLO',20,31);
+ return {src:c.toDataURL('image/jpeg',.85),fmt:'JPEG',w:800,h:600};
+}
+
+// ---------- Documentos ----------
+const FI=[...document.querySelectorAll('[data-k=i]')].map(e=>e.id),FN=[...document.querySelectorAll('[data-k=n]')].map(e=>e.id);
+function nextNum(t){const pre=(t==='i'?'INF-':'NC-')+new Date().getFullYear()+'-';const k=t==='i'?'i_num':'n_num';
+ let mx=0;docs.filter(d=>d.type===t).forEach(d=>{const v=(d.f[k]||'');if(v.startsWith(pre)){const n=parseInt(v.slice(pre.length));if(n>mx)mx=n}});
+ [cur.i,cur.n].forEach(d=>{if(d&&d.id&&d.type===t){const v=d.f[k]||'';if(v.startsWith(pre)){const n=parseInt(v.slice(pre.length));if(n>mx)mx=n}}});
+ return pre+String(mx+1).padStart(3,'0')}
+const cur={i:null,n:null};
+function nuevoI(sample){const d={id:null,type:"i",f:{},fotos:[],check:[],firmas:{}};
+ Object.assign(d.f,{i_num:nextNum('i'),i_tipo:'Inspección de calidad',i_fecha:hoy(),i_hini:ahora()});
+ if(sample){Object.assign(d.f,{i_tit:'Inspección de acabados en planta 2',i_proy:'Reforma de oficinas Calle Mayor 10',i_cli:'Cliente de ejemplo S.L.',i_ubic:'Planta 2, zona norte',i_hini:'09:00',i_hfin:'11:30',
+  i_asis:'Jefe de obra, encargado de la subcontrata',i_cond:'Soleado, 14 °C, iluminación suficiente',i_ref:'Plano A-202 rev. 3, especificación de acabados',i_obj:'Comprobar el estado de los acabados de tabiquería y solado de la planta 2 antes de la pintura final.',
+  i_concl:'Los acabados están en general correctos. Hay una fisura en tabique que debe repararse antes de pintar.',i_reco:'Reparar la fisura y revisar la zona en la próxima visita.'});
+  d.fotos=[{...ejemplo(false),zona:'Pasillo norte',hora:'09:20',estado:'ok',obs:'Tabiquería y carpintería correctas.'},{...ejemplo(true),zona:'Despacho 2.04',hora:'10:05',estado:'grave',obs:'Fisura vertical en tabique de unos 80 cm. Reparar antes de pintar.'}];
+  d.check=CHECKS['Obra y acabados'].map((t,i)=>({t,r:i===3?'no':i<6?'ok':'',c:i===3?'Fisura en despacho 2.04':''}));d.sample=true}
+ return d}
+function nuevoN(){return {id:null,type:'n',f:{n_num:nextNum('n'),n_est:'Abierta',n_fecha:hoy(),n_hora:ahora(),n_det:val('autor'),n_orig:'Inspección',n_clas:'Menor'},fotos:[],firmas:{}}}
+
+function aForm(t){const d=cur[t];(t==='i'?FI:FN).forEach(id=>{const el=$(id);const v=d.f[id];if(el.tagName==='SELECT'){el.value=v||el.options[0].value}else el.value=v||''});
+ if(t==='i'){$('iNumTop').textContent=d.f.i_num||'';pintaFotos();pintaCheck();pintaSigs('i')}
+ else{$('nNumTop').textContent=d.f.n_num||'';$('plant').value='';$('nOrigen').textContent=d.f.n_from?'Creada desde el informe '+d.f.n_from+'.':'Elige una plantilla para rellenar los campos típicos, o empieza en blanco.';pintaNF();pintaSigs('n')}
+ estadoGuardado(t)}
+function estadoGuardado(t){const d=cur[t];$(t+'Saved').textContent=d.id?'Guardado '+new Date(d.upd).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):d.sample?'Ejemplo: se guardará cuando lo cambies':'Se guardará al escribir'}
+const timers={};
+function sucio(t){clearTimeout(timers[t]);timers[t]=setTimeout(()=>guardar(t),600)}
+async function guardar(t){const d=cur[t];if(!d)return;if(!d.id)d.id=uid();d.upd=Date.now();delete d.sample;
+ try{await dbPut(JSON.parse(JSON.stringify(d)));const i=docs.findIndex(x=>x.id===d.id);if(i>=0)docs[i]=JSON.parse(JSON.stringify(d));else docs.push(JSON.parse(JSON.stringify(d)))}catch(e){$(t+'Saved').textContent='No se ha podido guardar (¿memoria llena?)';return}
+ estadoGuardado(t);if(t==='n')badge()}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;cur[k].f[e.target.id]=e.target.value;if(e.target.id==='i_num')$('iNumTop').textContent=e.target.value;if(e.target.id==='n_num')$('nNumTop').textContent=e.target.value;sucio(k)});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;cur[k].f[e.target.id]=e.target.value;sucio(k)});
+async function flush(){for(const t of ['i','n'])if(timers[t]&&cur[t]&&!cur[t].sample){clearTimeout(timers[t]);timers[t]=null;await guardar(t)}}
+$('iNuevo').addEventListener('click',async()=>{await flush();cur.i=nuevoI(false);aForm('i');window.scrollTo(0,0)});
+$('nNuevo').addEventListener('click',async()=>{await flush();cur.n=nuevoN();aForm('n');window.scrollTo(0,0)});
+function duplicar(t){const d=JSON.parse(JSON.stringify(cur[t]));d.id=null;d.firmas={};delete d.sample;const k=t==='i'?'i_num':'n_num';d.f[k]=nextNum(t);if(t==='i')d.f.i_fecha=hoy();else{d.f.n_fecha=hoy();d.f.n_est='Abierta';d.f.n_cierre=''}cur[t]=d;aForm(t);sucio(t);$(t==='i'?'msgI':'msgN').textContent='Copia creada como '+d.f[k]+'.';window.scrollTo(0,0)}
+$('iDup').addEventListener('click',()=>duplicar('i'));$('nDup').addEventListener('click',()=>duplicar('n'));
+
+// ---------- Fotos informe ----------
+function pintaFotos(){const F=cur.i.fotos;
+ $('cuenta').textContent=F.length+(F.length===1?' foto':' fotos');
+ $('fotos').innerHTML=F.length?F.map((f,i)=>{const e=est(f.estado);return `
+ <div class="foto"><img src="${f.src}" alt="Foto ${i+1}" data-a="mark" data-i="${i}">
+  <div><div class="n"><span class="dot" style="background:${e.c}"></span>Foto ${i+1}</div>
+   <div class="f2"><input data-i="${i}" data-f="zona" aria-label="Zona de la foto ${i+1}" placeholder="Zona" value="${esc(f.zona)}">
+    <select data-i="${i}" data-f="estado" aria-label="Estado de la foto ${i+1}">${ESTADOS.map(x=>`<option value="${x.k}"${x.k===f.estado?' selected':''}>${x.t}</option>`).join('')}</select>
+    <input type="time" data-i="${i}" data-f="hora" aria-label="Hora de la foto ${i+1}" value="${esc(f.hora)}"></div>
+   <textarea data-i="${i}" data-f="obs" aria-label="Observación de la foto ${i+1}" placeholder="Qué se ve y qué hay que hacer">${esc(f.obs)}</textarea>
+   <div class="acts"><button type="button" data-a="mark" data-i="${i}">Marcar</button><button type="button" data-a="up" data-i="${i}" ${i===0?'disabled':''}>Subir</button><button type="button" data-a="down" data-i="${i}" ${i===F.length-1?'disabled':''}>Bajar</button><button type="button" data-a="del" data-i="${i}">Quitar</button><button type="button" class="nc" data-a="nc" data-i="${i}">Abrir NC</button></div>
+  </div></div>`}).join(''):'<div class="empty">Todavía no hay fotos. Pulsa «Añadir fotos».</div>';
+ pintaRes()}
+function pintaRes(){const F=cur.i.fotos;$('res').innerHTML=ESTADOS.map(e=>`<div><b style="color:${e.c}">${F.filter(f=>f.estado===e.k).length}</b>${e.t}</div>`).join('')}
+$('fotos').addEventListener('input',ev=>{const t=ev.target;if(!t.dataset.f)return;ev.stopPropagation();cur.i.fotos[+t.dataset.i][t.dataset.f]=t.value;sucio('i')});
+$('fotos').addEventListener('change',ev=>{if(ev.target.dataset.f==='estado'){pintaFotos();sucio('i')}});
+$('fotos').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const F=cur.i.fotos,i=+b.dataset.i,a=b.dataset.a;
+ if(a==='mark'){editar(F[i],()=>{pintaFotos();sucio('i')});return}
+ if(a==='nc'){const f=F[i];abrirNC({desc:(f.obs||'')+(f.zona?' (Zona: '+f.zona+')':''),zona:f.zona,hora:f.hora,grave:f.estado==='grave',foto:f});return}
+ if(a==='del')F.splice(i,1);
+ if(a==='up'&&i>0)[F[i-1],F[i]]=[F[i],F[i-1]];
+ if(a==='down'&&i<F.length-1)[F[i+1],F[i]]=[F[i],F[i+1]];
+ pintaFotos();sucio('i')});
+$('file').addEventListener('change',async ev=>{$('msgI').textContent='Cargando fotos…';
+ for(const f of ev.target.files){const r=await carga(f,1600);if(r)cur.i.fotos.push({...r,zona:'',estado:'ok',obs:''})}
+ ev.target.value='';$('msgI').textContent='';pintaFotos();sucio('i')});
+
+// ---------- Checklist ----------
+function pintaCheck(){const C=cur.i.check||(cur.i.check=[]);
+ $('chk').innerHTML=C.length?C.map((c,i)=>`<div class="ci"><div class="t"><span>${i+1}. ${esc(c.t)}</span><button type="button" class="x" data-ck="del" data-i="${i}" aria-label="Quitar punto ${i+1}">Quitar</button></div>
+ <div class="seg">${['ok','no','na'].map(r=>`<button type="button" data-ck="r" data-r="${r}" data-i="${i}" aria-pressed="${c.r===r}">${RES[r].t}</button>`).join('')}${c.r==='no'?`<button type="button" class="x" data-ck="nc" data-i="${i}" style="border-color:var(--acc);color:var(--acc);font-weight:600">Abrir NC</button>`:''}</div>
+ <input data-ck="c" data-i="${i}" placeholder="Comentario (opcional)" value="${esc(c.c)}" aria-label="Comentario del punto ${i+1}"></div>`).join(''):'<div class="empty">Sin lista. Elige una arriba o añade tus propios puntos.</div>';
+ const n=k=>C.filter(c=>c.r===k).length;$('ckRes').textContent=C.length?`${n('ok')} conformes · ${n('no')} no conformes · ${n('na')} no aplican · ${n('')} sin revisar`:''}
+$('chk').addEventListener('click',e=>{const b=e.target.closest('button[data-ck]');if(!b)return;const C=cur.i.check,i=+b.dataset.i;
+ if(b.dataset.ck==='del')C.splice(i,1);
+ if(b.dataset.ck==='r')C[i].r=C[i].r===b.dataset.r?'':b.dataset.r;
+ if(b.dataset.ck==='nc'){abrirNC({desc:'Punto de control no conforme: '+C[i].t+(C[i].c?'. '+C[i].c:''),grave:false});return}
+ pintaCheck();sucio('i')});
+$('chk').addEventListener('input',e=>{if(e.target.dataset.ck==='c'){e.stopPropagation();cur.i.check[+e.target.dataset.i].c=e.target.value;sucio('i')}});
+$('ckLoad').addEventListener('click',()=>{const k=$('ckTpl').value;if(!k)return;const C=cur.i.check;const ya=new Set(C.map(c=>c.t));CHECKS[k].forEach(t=>{if(!ya.has(t))C.push({t,r:'',c:''})});pintaCheck();sucio('i')});
+function addCk(){const t=val('ckNew');if(!t)return;cur.i.check.push({t,r:'',c:''});$('ckNew').value='';pintaCheck();sucio('i')}
+$('ckAdd').addEventListener('click',addCk);$('ckNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCk()}});
+
+// ---------- NC ----------
+function pintaNF(){const F=cur.n.fotos;$('ncuenta').textContent=F.length+(F.length===1?' foto':' fotos');
+ $('nfotos').innerHTML=F.map((f,i)=>`<div><img src="${f.src}" alt="Evidencia ${i+1}" data-na="mark" data-i="${i}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;cursor:pointer"><input data-n="${i}" placeholder="Pie de foto" value="${esc(f.pie)}" aria-label="Pie de la evidencia ${i+1}" style="margin-top:6px"><div class="row" style="margin-top:6px"><button type="button" data-na="mark" data-i="${i}" style="flex:1">Marcar</button><button type="button" data-na="del" data-i="${i}" style="flex:1">Quitar</button></div></div>`).join('')}
+$('nfotos').addEventListener('input',e=>{if(e.target.dataset.n!=null){cur.n.fotos[+e.target.dataset.n].pie=e.target.value;sucio('n')}});
+$('nfotos').addEventListener('click',e=>{const b=e.target.closest('[data-na]');if(!b)return;const i=+b.dataset.i;if(b.dataset.na==='del'){cur.n.fotos.splice(i,1);pintaNF();sucio('n')}else editar(cur.n.fotos[i],()=>{pintaNF();sucio('n')})});
+$('nfile').addEventListener('change',async ev=>{for(const f of ev.target.files){const r=await carga(f,1600);if(r)cur.n.fotos.push({...r,pie:''})}ev.target.value='';pintaNF();sucio('n')});
+$('plant').addEventListener('change',e=>{const p=PLANTILLAS[+e.target.value];if(!p)return;
+ const set={n_proc:p.proc,n_orig:p.orig,n_clas:p.clas,n_req:p.req,n_desc:p.desc,n_inm:p.inm,n_corr:p.corr};
+ for(const k in set){if(k==='n_desc'&&cur.n.f.n_desc)continue;cur.n.f[k]=set[k];$(k).value=set[k]}
+ if(!cur.n.f.n_det){cur.n.f.n_det=val('autor');$('n_det').value=cur.n.f.n_det}sucio('n')});
+async function abrirNC(o){await flush();const d=nuevoN();const fi=cur.i.f;
+ Object.assign(d.f,{n_desc:o.desc||'',n_ubic:[fi.i_ubic,o.zona].filter(Boolean).join(' - '),n_proy:fi.i_proy||'',n_cli:fi.i_cli||'',n_fecha:fi.i_fecha||hoy(),n_hora:o.hora||ahora(),n_clas:o.grave?'Mayor':'Menor',n_from:fi.i_num||''});
+ if(o.foto)d.fotos=[{src:o.foto.src,fmt:o.foto.fmt,w:o.foto.w,h:o.foto.h,pie:o.zona||''}];
+ cur.n=d;aForm('n');await guardar('n');location.hash='#nc';window.scrollTo(0,0);$('msgN').textContent='NC '+d.f.n_num+' creada desde el informe. Completa el resto.'}
+
+// ---------- Firmas ----------
+const SIGS={i:[['a','Inspector'],['b','Cliente / receptor']],n:[['a','Detectada por'],['b','Responsable de la acción'],['c','Cierre / verificación']]};
+function pintaSigs(t){const d=cur[t];d.firmas=d.firmas||{};
+ $(t+'Sigs').innerHTML=SIGS[t].map(([k,l])=>`<div class="sig"><b style="font-size:14px">${l}</b><div class="pv">${d.firmas[k]?`<img src="${d.firmas[k]}" alt="Firma ${l}">`:'Sin firmar'}</div><div class="row"><button type="button" data-sg="${t}:${k}:${l}" style="flex:1">${d.firmas[k]?'Volver a firmar':'Firmar'}</button>${d.firmas[k]?`<button type="button" data-sgx="${t}:${k}">Borrar</button>`:''}</div></div>`).join('')}
+['iSigs','nSigs'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sgx){const [t,k]=b.dataset.sgx.split(':');delete cur[t].firmas[k];pintaSigs(t);sucio(t);return}
+ if(b.dataset.sg){const [t,k,l]=b.dataset.sg.split(':');firmar(l,png=>{cur[t].firmas[k]=png;pintaSigs(t);sucio(t)})}}));
+let sgCb=null,sgDraw=false,sgHas=false;const sg=$('sgCv'),sgg=sg.getContext('2d');
+function firmar(l,cb){sgCb=cb;sgHas=false;$('sgTit').textContent='Firma: '+l;sgg.clearRect(0,0,sg.width,sg.height);$('sgOv').hidden=false}
+function sgPt(e){const r=sg.getBoundingClientRect();return [(e.clientX-r.left)*sg.width/r.width,(e.clientY-r.top)*sg.height/r.height]}
+sg.addEventListener('pointerdown',e=>{sg.setPointerCapture(e.pointerId);sgDraw=true;const [x,y]=sgPt(e);sgg.beginPath();sgg.moveTo(x,y);sgg.lineWidth=6;sgg.lineCap='round';sgg.lineJoin='round';sgg.strokeStyle='#0b1f4b'});
+sg.addEventListener('pointermove',e=>{if(!sgDraw)return;const [x,y]=sgPt(e);sgg.lineTo(x,y);sgg.stroke();sgHas=true});
+sg.addEventListener('pointerup',()=>sgDraw=false);
+$('sgClear').addEventListener('click',()=>{sgg.clearRect(0,0,sg.width,sg.height);sgHas=false});
+$('sgCancel').addEventListener('click',()=>$('sgOv').hidden=true);
+$('sgOk').addEventListener('click',()=>{if(sgHas&&sgCb)sgCb(sg.toDataURL('image/png'));$('sgOv').hidden=true});
+
+// ---------- Editor de marcas ----------
+const cv=$('edCv'),cg=cv.getContext('2d');let ed=null;
+function dibujaMarcas(g,marks,s){marks.forEach(m=>{g.strokeStyle=m.c;g.fillStyle=m.c;g.lineWidth=m.w*s;g.lineCap='round';g.lineJoin='round';g.beginPath();
+ if(m.t==='circ'){g.ellipse((m.x1+m.x2)/2*s,(m.y1+m.y2)/2*s,Math.max(2,Math.abs(m.x2-m.x1)/2*s),Math.max(2,Math.abs(m.y2-m.y1)/2*s),0,0,Math.PI*2);g.stroke()}
+ else if(m.t==='rect'){g.strokeRect(Math.min(m.x1,m.x2)*s,Math.min(m.y1,m.y2)*s,Math.abs(m.x2-m.x1)*s,Math.abs(m.y2-m.y1)*s)}
+ else if(m.t==='arrow'){const a=Math.atan2(m.y2-m.y1,m.x2-m.x1),L=m.w*5*s;g.moveTo(m.x1*s,m.y1*s);g.lineTo(m.x2*s,m.y2*s);g.stroke();g.beginPath();g.moveTo(m.x2*s,m.y2*s);g.lineTo(m.x2*s-L*Math.cos(a-.45),m.y2*s-L*Math.sin(a-.45));g.lineTo(m.x2*s-L*Math.cos(a+.45),m.y2*s-L*Math.sin(a+.45));g.closePath();g.fill()}
+ else if(m.t==='free'&&m.p.length){g.moveTo(m.p[0][0]*s,m.p[0][1]*s);m.p.forEach(q=>g.lineTo(q[0]*s,q[1]*s));g.stroke()}})}
+function editar(foto,done){const im=new Image();im.onload=()=>{ed={foto,done,im,marks:JSON.parse(JSON.stringify(foto.marks||[])),tool:ed?ed.tool:'circ',color:ed?ed.color:'#ff2d55',cur:null};
+ $('edOv').hidden=false;const mw=Math.min(860,window.innerWidth-60),mh=window.innerHeight-230;ed.s=Math.min(mw/im.width,mh/im.height,1);cv.width=Math.round(im.width*ed.s);cv.height=Math.round(im.height*ed.s);rend()};im.src=foto.orig||foto.src}
+function rend(){cg.drawImage(ed.im,0,0,cv.width,cv.height);dibujaMarcas(cg,ed.cur?ed.marks.concat([ed.cur]):ed.marks,ed.s)}
+function edPt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width/ed.s,(e.clientY-r.top)*cv.height/r.height/ed.s]}
+cv.addEventListener('pointerdown',e=>{if(!ed)return;cv.setPointerCapture(e.pointerId);const [x,y]=edPt(e);const w=Math.max(3,ed.im.width/150);ed.cur={t:ed.tool,c:ed.color,w,x1:x,y1:y,x2:x,y2:y,p:[[x,y]]};rend()});
+cv.addEventListener('pointermove',e=>{if(!ed||!ed.cur)return;const [x,y]=edPt(e);ed.cur.x2=x;ed.cur.y2=y;if(ed.cur.t==='free')ed.cur.p.push([x,y]);rend()});
+cv.addEventListener('pointerup',()=>{if(!ed||!ed.cur)return;const m=ed.cur;if(m.t==='free'?m.p.length>2:Math.hypot(m.x2-m.x1,m.y2-m.y1)>4){if(m.t!=='free')delete m.p;ed.marks.push(m)}ed.cur=null;rend()});
+$('edTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ed)return;
+ if(b.dataset.t){ed.tool=b.dataset.t;$('edTools').querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ if(b.dataset.c){ed.color=b.dataset.c;$('edTools').querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+$('edUndo').addEventListener('click',()=>{if(ed){ed.marks.pop();rend()}});
+$('edClear').addEventListener('click',()=>{if(ed){ed.marks=[];rend()}});
+$('edCancel').addEventListener('click',()=>{$('edOv').hidden=true});
+$('edOk').addEventListener('click',()=>{const f=ed.foto;if(!f.orig)f.orig=f.src;f.marks=ed.marks;
+ if(!ed.marks.length){f.src=f.orig;delete f.orig;delete f.marks}
+ else{const c=document.createElement('canvas');c.width=ed.im.width;c.height=ed.im.height;const g=c.getContext('2d');g.drawImage(ed.im,0,0);dibujaMarcas(g,ed.marks,1);f.src=c.toDataURL('image/jpeg',.85)}
+ $('edOv').hidden=true;ed.done()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('edOv').hidden=true;$('sgOv').hidden=true}});
+
+// ---------- Registro ----------
+const vencida=f=>f.n_est!=='Cerrada'&&f.n_lim&&f.n_lim<hoy();
+function ncs(){return docs.filter(d=>d.type==='n').sort((a,b)=>(b.f.n_num||'').localeCompare(a.f.n_num||''))}
+function badge(){const n=ncs().filter(d=>d.f.n_est!=='Cerrada').length;$('b-abiertas').hidden=!n;$('b-abiertas').textContent=n}
+function pintaRegistro(){const all=ncs();const fil=$('rFil').value,q=val('rBus').toLowerCase();
+ const c=k=>all.filter(d=>d.f.n_est===k).length;
+ $('kpis').innerHTML=[['Total',all.length,'var(--ink)'],['Abiertas',c('Abierta'),ESTNC['Abierta']],['En tratamiento',c('En tratamiento'),ESTNC['En tratamiento']],['Cerradas',c('Cerrada'),ESTNC['Cerrada']],['Vencidas',all.filter(d=>vencida(d.f)).length,'var(--bad)']].map(([t,n,col])=>`<div><b style="color:${col}">${n}</b>${t}</div>`).join('');
+ const L=all.filter(d=>(!fil||(fil==='venc'?vencida(d.f):d.f.n_est===fil))&&(!q||[d.f.n_num,d.f.n_desc,d.f.n_proy,d.f.n_ubic].join(' ').toLowerCase().includes(q)));
+ $('rBody').innerHTML=L.length?L.map(d=>{const f=d.f;return `<tr data-id="${esc(d.id)}"><td data-l="Nº"><b>${esc(f.n_num)}</b></td><td data-l="Fecha">${esc(fF(f.n_fecha))}</td><td data-l="Descripción">${esc((f.n_desc||'').slice(0,90))}${(f.n_desc||'').length>90?'…':''}</td><td data-l="Clasif.">${esc(f.n_clas)}</td><td data-l="Estado"><span class="pill" style="background:${ESTNC[f.n_est]||'#5a6683'}">${esc(f.n_est)}</span></td><td data-l="Límite" class="${vencida(f)?'venc':''}">${esc(fF(f.n_lim))}${vencida(f)?' · vencida':''}</td></tr>`}).join(''):`<tr><td colspan="6" style="color:var(--soft)">${all.length?'Ninguna NC coincide con el filtro.':'Todavía no hay no conformidades guardadas.'}</td></tr>`}
+$('rFil').addEventListener('change',pintaRegistro);$('rBus').addEventListener('input',pintaRegistro);
+$('rBody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)abrirDoc(tr.dataset.id)});
+$('rCsv').addEventListener('click',()=>{const all=ncs();if(!all.length){$('msgR').textContent='No hay NC para exportar.';return}
+ const H=['Nº','Fecha detección','Hora','Estado','Clasificación','Origen','Proyecto','Cliente','Ubicación','Proceso','Responsable','Requisito','Descripción','Acción inmediata','Causa','Acción correctiva','Responsable acción','Fecha límite','Vencida','Fecha cierre'];
+ const q=s=>'"'+String(s??'').replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
+ const rows=all.map(d=>{const f=d.f;return [f.n_num,fF(f.n_fecha),f.n_hora,f.n_est,f.n_clas,f.n_orig,f.n_proy,f.n_cli,f.n_ubic,f.n_proc,f.n_resp,f.n_req,f.n_desc,f.n_inm,f.n_causa,f.n_corr,f.n_racc,fF(f.n_lim),vencida(f)?'Sí':'No',fF(f.n_cierre)].map(q).join(';')});
+ descarga(()=>'﻿'+[H.map(q).join(';')].concat(rows).join('\r\n'),'registro-no-conformidades-'+hoy()+'.csv',$('msgR'))});
+
+// ---------- Mis documentos ----------
+function pintaDocs(){const q=val('dBus').toLowerCase(),t=$('dTipo').value;
+ const L=docs.filter(d=>(!t||d.type===t)&&(!q||JSON.stringify([d.f.i_num,d.f.i_tit,d.f.i_proy,d.f.n_num,d.f.n_desc,d.f.n_proy]).toLowerCase().includes(q))).sort((a,b)=>b.upd-a.upd);
+ $('dList').innerHTML=L.length?L.map(d=>{const f=d.f,isI=d.type==='i';const tit=isI?(f.i_tit||'Informe sin título'):(f.n_desc||'NC sin descripción').slice(0,80);
+  return `<div class="di"><div><h3>${esc(isI?f.i_num:f.n_num)} <span style="font-weight:400;color:var(--soft);font-size:14px">· ${isI?'Informe':'No conformidad'}</span></h3><p>${esc(tit)}</p><p>${esc([isI?f.i_proy:f.n_proy,fF(isI?f.i_fecha:f.n_fecha),isI?(d.fotos||[]).length+' fotos':f.n_est].filter(Boolean).join(' · '))}</p></div>
+  <div class="row"><button type="button" data-d="open" data-id="${esc(d.id)}" class="pri">Abrir</button><button type="button" data-d="del" data-id="${esc(d.id)}">Borrar</button></div></div>`}).join(''):`<div class="empty">${docs.length?'Nada coincide con la búsqueda.':'Todavía no hay documentos guardados. Se guardan solos al escribir en un informe o una NC.'}</div>`}
+$('dBus').addEventListener('input',pintaDocs);$('dTipo').addEventListener('change',pintaDocs);
+let delPend=null;
+$('dList').addEventListener('click',async e=>{const b=e.target.closest('button[data-d]');if(!b)return;const id=b.dataset.id;
+ if(b.dataset.d==='open'){abrirDoc(id);return}
+ if(delPend!==id){delPend=id;b.textContent='¿Seguro? Pulsa otra vez';b.style.borderColor='var(--bad)';b.style.color='var(--bad)';setTimeout(()=>{if(delPend===id){delPend=null;pintaDocs()}},4000);return}
+ delPend=null;await dbDel(id);docs=docs.filter(d=>d.id!==id);
+ for(const t of ['i','n'])if(cur[t]&&cur[t].id===id){cur[t]=t==='i'?nuevoI(false):nuevoN();aForm(t)}
+ badge();pintaDocs();$('msgD').textContent='Documento borrado.'});
+async function abrirDoc(id){await flush();const d=docs.find(x=>x.id===id);if(!d)return;cur[d.type]=JSON.parse(JSON.stringify(d));aForm(d.type);location.hash=d.type==='i'?'#informe':'#nc';window.scrollTo(0,0)}
+$('bkExp').addEventListener('click',async()=>{await flush();if(!docs.length){$('msgD').textContent='No hay documentos que copiar.';return}
+ descarga(()=>JSON.stringify({app:'informes-nc',v:1,fecha:new Date().toISOString(),docs}),'copia-informes-'+hoy()+'.json',$('msgD'))});
+$('bkImp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());const L=Array.isArray(o)?o:o.docs;if(!Array.isArray(L))throw 0;let n=0;
+  for(const d of L){if(d&&d.id&&(d.type==='i'||d.type==='n')&&d.f){await dbPut(d);n++}}
+  docs=(await dbAll())||[];badge();pintaDocs();$('msgD').textContent='Copia restaurada: '+n+' documentos.'}
+ catch(x){$('msgD').textContent='Ese archivo no es una copia válida.'}});
+
+// ---------- Vistas ----------
+const VISTAS=['informe','nc','registro','docs'];
+function vista(){let v=location.hash.slice(1);if(!VISTAS.includes(v))v='informe';
+ VISTAS.forEach(x=>{$('v-'+x).hidden=x!==v;const t=$('t-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+ $('empresaCard').hidden=!(v==='informe'||v==='nc');
+ if(v==='registro')pintaRegistro();if(v==='docs')pintaDocs()}
+window.addEventListener('hashchange',async()=>{await flush();vista()});
+
+// ---------- PDF ----------
+const W=210,H=297,M=14,TOP=29,BOT=H-17;
+const SOFT=[90,102,131],INK=[30,38,60],LIGHT=[238,241,247],GRID=[200,207,222];
+const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const col=()=>rgb(/^#[0-9a-f]{6}$/i.test($('color').value)?$('color').value:'#0b1f4b');
+function nuevo(tit,num){
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+ const S={doc,y:TOP};
+ S.cab=()=>{let x=M;
+  if(logo&&val('marca')!=='no'){try{const k=Math.min(130/logo.w,130/logo.h),w=logo.w*k,h=logo.h*k;doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:val('marca')==='medio'?0.14:0.07}));doc.addImage(logo.src,logo.fmt,(W-w)/2,(H-h)/2,w,h);doc.restoreGraphicsState()}catch(e){}}
+  if(logo){const k=Math.min(38/logo.w,13/logo.h);doc.addImage(logo.src,logo.fmt,M,7,logo.w*k,logo.h*k);x=M+logo.w*k+4}
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...col());doc.text(val('empresa').slice(0,60),x,12);
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...SOFT);doc.text(val('contacto').slice(0,80),x,17);
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...col());doc.text(tit,W-M,12,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...SOFT);doc.text(num||'',W-M,17,{align:'right'});
+  doc.setDrawColor(...col());doc.setLineWidth(.6);doc.line(M,22,W-M,22)};
+ S.nueva=()=>{doc.addPage();S.cab();S.y=TOP};
+ S.hueco=h=>{if(S.y+h>BOT)S.nueva()};
+ S.sec=t=>{S.hueco(16);doc.setFillColor(...col());doc.rect(M,S.y,W-2*M,7,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(t.toUpperCase(),M+3,S.y+4.9);S.y+=10};
+ S.tabla=(rows,lw=50)=>{const vw=W-2*M-lw;
+  rows.forEach(([l,v,minH])=>{doc.setFontSize(9.5);const lines=doc.splitTextToSize(v||'',vw-4),ll=doc.splitTextToSize(l,lw-4);
+   const h=Math.max(Math.max(lines.length,ll.length,1)*4.4+3.6,minH||0);S.hueco(h);
+   doc.setFillColor(...LIGHT);doc.rect(M,S.y,lw,h,'F');doc.setDrawColor(...GRID);doc.setLineWidth(.2);doc.rect(M,S.y,lw,h);doc.rect(M+lw,S.y,vw,h);
+   doc.setFont('helvetica','bold');doc.setTextColor(...SOFT);doc.text(ll,M+2,S.y+5);
+   doc.setFont('helvetica','normal');doc.setTextColor(...INK);doc.text(lines,M+lw+2,S.y+5);S.y+=h});S.y+=5};
+ S.par=t=>{doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);
+  doc.splitTextToSize(t||'-',W-2*M).forEach(l=>{S.hueco(5);doc.text(l,M,S.y+3.5);S.y+=5});S.y+=4};
+ S.firmas=list=>{S.hueco(44);const gap=6,bw=(W-2*M-gap*(list.length-1))/list.length;
+  list.forEach(([rol,nom,img],i)=>{const x=M+i*(bw+gap);doc.setDrawColor(...GRID);doc.setLineWidth(.2);doc.rect(x,S.y,bw,38);
+   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...SOFT);doc.text(rol,x+3,S.y+5);
+   if(img){try{const iw=bw-8,ih=iw*440/1200,h2=Math.min(ih,18),w2=h2*1200/440;doc.addImage(img,'PNG',x+(bw-w2)/2,S.y+7,w2,h2)}catch(e){}}
+   doc.setFont('helvetica','normal');doc.setTextColor(...INK);doc.text(doc.splitTextToSize(nom||'Nombre:',bw-6)[0],x+3,S.y+30);doc.text('Fecha:'+(img?' '+fF(hoy()):''),x+3,S.y+35)});S.y+=44};
+ S.pie=()=>{const n=doc.getNumberOfPages(),g=fF(hoy())+' '+ahora();
+  for(let p=1;p<=n;p++){doc.setPage(p);doc.setDrawColor(...GRID);doc.setLineWidth(.2);doc.line(M,H-12,W-M,H-12);
+   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(130);
+   doc.text((num?num+' · ':'')+tit,M,H-7.5);doc.text('Generado el '+g,W/2,H-7.5,{align:'center'});doc.text(`Página ${p} de ${n}`,W-M,H-7.5,{align:'right'});doc.setFontSize(7);doc.setTextColor(160);doc.text('Hecho con Vissto',W/2,H-3.5,{align:'center'})}};
+ S.cab();return S;
+}
+function chip(doc,x,y,e){doc.setFont('helvetica','bold');doc.setFontSize(8.5);const tw=doc.getTextWidth(e.t)+6;
+ doc.setFillColor(...rgb(e.c));doc.roundedRect(x,y-4,tw,5.6,1.4,1.4,'F');doc.setTextColor(255);doc.text(e.t,x+3,y);return tw}
+function chipW(doc,t){doc.setFont('helvetica','bold');doc.setFontSize(8.5);return doc.getTextWidth(t)+6}
+
+function pdfInforme(){
+ const D=cur.i,F=D.fotos,C=(D.check||[]),g=k=>(D.f[k]||'').trim();
+ const S=nuevo('INFORME DE INSPECCIÓN',g('i_num')),doc=S.doc;let sec=0;const SN=t=>S.sec((++sec)+'. '+t);
+ doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(...col());
+ const tl=doc.splitTextToSize(g('i_tit')||'Informe de inspección',W-2*M);doc.text(tl,M,S.y+6);S.y+=tl.length*7.5+2;
+ doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(...SOFT);doc.text(g('i_tipo'),M,S.y+3);S.y+=9;
+ SN('Datos generales');
+ const horas=[g('i_hini'),g('i_hfin')].filter(Boolean).join(' a ');
+ S.tabla([['Nº de informe',g('i_num')],['Tipo de inspección',g('i_tipo')],['Proyecto / obra',g('i_proy')],['Cliente',g('i_cli')],['Ubicación',g('i_ubic')],
+  ['Fecha y hora',[fF(g('i_fecha')),horas&&('de '+horas+' h')].filter(Boolean).join(', ')],['Inspector',[val('autor'),val('cargo')].filter(Boolean).join(' - ')],
+  ['Personas presentes',g('i_asis')],['Condiciones',g('i_cond')],['Referencias',g('i_ref')]].filter(r=>r[1]));
+ if(g('i_obj')){SN('Objeto y alcance');S.par(g('i_obj'))}
+ SN('Resumen de resultados');S.hueco(26);
+ const bw=(W-2*M-4*3)/5;ESTADOS.forEach((e,i)=>{const x=M+i*(bw+3);doc.setFillColor(...LIGHT);doc.roundedRect(x,S.y,bw,22,2,2,'F');
+  doc.setFillColor(...rgb(e.c));doc.rect(x,S.y,1.4,22,'F');doc.setTextColor(...rgb(e.c));doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text(String(F.filter(f=>f.estado===e.k).length),x+5,S.y+10);
+  doc.setTextColor(...SOFT);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(e.t,x+5,S.y+17)});S.y+=26;
+ if(C.length){const n=k=>C.filter(c=>c.r===k).length;doc.setFontSize(9.5);doc.setTextColor(...INK);doc.text(`Lista de comprobación: ${n('ok')} conformes, ${n('no')} no conformes, ${n('na')} no aplican, ${n('')} sin revisar.`,M,S.y+2);S.y+=8}
+ // Checklist
+ if(C.length){SN('Lista de comprobación');
+  const cw=[10,W-2*M-10-30-55,30,55];const head=()=>{S.hueco(8);let x=M;doc.setFillColor(...LIGHT);doc.rect(M,S.y,W-2*M,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...SOFT);
+   ['Nº','Punto de control','Resultado','Comentario'].forEach((t,i)=>{doc.text(t,x+2,S.y+4.8);x+=cw[i]});S.y+=7};head();
+  C.forEach((c,i)=>{doc.setFont('helvetica','normal');doc.setFontSize(9);const a=doc.splitTextToSize(c.t,cw[1]-4),b=doc.splitTextToSize(c.c||'',cw[3]-4);const h=Math.max(a.length,b.length,1)*4.2+4;
+   if(S.y+h>BOT){S.nueva();head()}let x=M;doc.setDrawColor(...GRID);doc.setLineWidth(.2);doc.line(M,S.y+h,W-M,S.y+h);doc.setTextColor(...INK);
+   doc.text(String(i+1),x+2,S.y+5);x+=cw[0];doc.text(a,x+2,S.y+5);x+=cw[1];const r=RES[c.r||''];doc.setFillColor(...rgb(r.c));doc.circle(x+3,S.y+3.8,1.4,'F');doc.setTextColor(...INK);doc.text(r.t,x+6,S.y+5);x+=cw[2];doc.text(b,x+2,S.y+5);S.y+=h});S.y+=5}
+ // Hallazgos
+ SN('Tabla de hallazgos');
+ const CW=[[12,'Nº'],[36,'Zona'],[30,'Estado'],[16,'Hora'],[W-2*M-12-36-30-16-16,'Observación'],[16,'Pág.']];
+ const head=()=>{S.hueco(8);let x=M;doc.setFillColor(...LIGHT);doc.rect(M,S.y,W-2*M,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...SOFT);
+  CW.forEach(([w,t])=>{doc.text(t,x+2,S.y+4.8);x+=w});S.y+=7};
+ head();const marcas=[];
+ F.forEach((f,i)=>{doc.setFont('helvetica','normal');doc.setFontSize(9);const ol=doc.splitTextToSize(f.obs||'-',CW[4][0]-4),zl=doc.splitTextToSize(f.zona||'-',CW[1][0]-4);
+  const h=Math.max(ol.length,zl.length)*4.2+4;if(S.y+h>BOT){S.nueva();head()}
+  let x=M;doc.setDrawColor(...GRID);doc.setLineWidth(.2);doc.line(M,S.y+h,W-M,S.y+h);doc.setTextColor(...INK);
+  doc.text(String(i+1),x+2,S.y+5);x+=CW[0][0];doc.text(zl,x+2,S.y+5);x+=CW[1][0];
+  const e=est(f.estado);doc.setFillColor(...rgb(e.c));doc.circle(x+3,S.y+3.8,1.4,'F');doc.setTextColor(...INK);doc.text(e.t,x+6,S.y+5);x+=CW[2][0];
+  doc.text(f.hora||'-',x+2,S.y+5);x+=CW[3][0];doc.text(ol,x+2,S.y+5);x+=CW[4][0];
+  marcas.push({p:doc.getCurrentPageInfo().pageNumber,x:x+2,y:S.y+5});S.y+=h});
+ if(!F.length)S.par('Sin hallazgos fotográficos registrados.');S.y+=4;
+ // Fotos
+ if(F.length){S.nueva();SN('Reportaje fotográfico')}
+ const slot=(BOT-TOP-10)/2;
+ F.forEach((f,i)=>{if(i>0&&i%2===0)S.nueva();const t0=i%2===0?S.y:S.y+slot;const boxW=W-2*M,boxH=slot-34;const k=Math.min(boxW/f.w,boxH/f.h),iw=f.w*k,ih=f.h*k;
+  doc.addImage(f.src,'JPEG',M+(boxW-iw)/2,t0,iw,ih);
+  const ty=t0+boxH+6;const e=est(f.estado);
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...col());doc.text('Foto '+(i+1)+(f.zona?' · '+f.zona:'')+(f.hora?' · '+f.hora+' h':''),M,ty);
+  chip(doc,W-M-chipW(doc,e.t),ty,e);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);doc.text(doc.splitTextToSize(f.obs||'Sin observaciones.',boxW).slice(0,4),M,ty+6);
+  const mk=marcas[i];if(mk){const cp=doc.getCurrentPageInfo().pageNumber;doc.setPage(mk.p);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...INK);doc.text(String(cp),mk.x,mk.y);doc.setPage(cp)}});
+ S.nueva();
+ if(g('i_concl')){SN('Conclusiones');S.par(g('i_concl'))}
+ if(g('i_reco')){SN('Recomendaciones y próximos pasos');S.par(g('i_reco'))}
+ SN('Firmas');S.firmas([['Inspector',[val('autor'),val('cargo')].filter(Boolean).join(' - '),D.firmas.a],['Cliente / receptor',g('i_firma2'),D.firmas.b]]);
+ S.pie();return doc;
+}
+
+function pdfNC(blank){
+ const D=cur.n,g=k=>blank?'':(D.f[k]||'').trim(),d=k=>blank?'':fF(D.f[k]);
+ const S=nuevo('NO CONFORMIDAD',blank?'Nº: ________':g('n_num')),doc=S.doc;
+ doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(...col());doc.text('Ficha de no conformidad',M,S.y+6);
+ if(!blank){const e={t:g('n_est')||'Abierta',c:ESTNC[g('n_est')]||'#d7263d'};chip(doc,W-M-chipW(doc,e.t),S.y+5,e)}
+ S.y+=12;if(!blank&&D.f.n_from){doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...SOFT);doc.text('Relacionada con el informe '+D.f.n_from,M,S.y);S.y+=6}
+ const B=blank?9:0;
+ S.sec('1. Identificación');
+ S.tabla([['Nº de NC',g('n_num'),B],['Fecha y hora de detección',blank?'':[d('n_fecha'),g('n_hora')&&g('n_hora')+' h'].filter(Boolean).join(', '),B],['Detectada por',g('n_det'),B],
+  ['Origen',blank?'Inspección / Recepción / Auditoría / Cliente / Proveedor / Seguridad / Otro':g('n_orig'),B],['Clasificación',blank?'Menor / Mayor / Crítica':g('n_clas'),B],
+  ['Proyecto / obra',g('n_proy'),B],['Cliente',g('n_cli'),B],['Ubicación / zona',g('n_ubic'),B],['Proceso o actividad',g('n_proc'),B],['Responsable',g('n_resp'),B]].filter(r=>blank||r[1]));
+ S.sec('2. Descripción');
+ S.tabla([['Requisito incumplido',g('n_req'),blank?14:0],['Descripción',g('n_desc'),blank?32:0]]);
+ S.sec('3. Evidencias');const NF=blank?[]:D.fotos;
+ if(!NF.length){S.hueco(50);doc.setDrawColor(...GRID);doc.rect(M,S.y,W-2*M,45);doc.setFontSize(9);doc.setTextColor(...SOFT);doc.text(blank?'Adjuntar fotos o referencias de evidencias':'Sin evidencias fotográficas.',M+3,S.y+6);S.y+=50}
+ else{const gap=6,cw=(W-2*M-gap)/2,ch=62;
+  for(let i=0;i<NF.length;i+=2){S.hueco(ch+12);[0,1].forEach(j=>{const f=NF[i+j];if(!f)return;const x=M+j*(cw+gap);const k=Math.min(cw/f.w,ch/f.h);
+   doc.addImage(f.src,'JPEG',x+(cw-f.w*k)/2,S.y,f.w*k,f.h*k);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...INK);
+   doc.text(doc.splitTextToSize('Evidencia '+(i+j+1)+(f.pie?': '+f.pie:''),cw)[0],x,S.y+ch+5)});S.y+=ch+11}}
+ S.sec('4. Tratamiento');
+ S.tabla([['Acción inmediata (corrección)',g('n_inm'),blank?20:0],['Análisis de causa',g('n_causa'),blank?20:0],['Acción correctiva',g('n_corr'),blank?20:0],
+  ['Responsable de la acción',g('n_racc'),B],['Fecha límite',d('n_lim'),B]].filter(r=>blank||r[1]));
+ S.sec('5. Seguimiento y cierre');
+ S.tabla([['Verificación de la eficacia',g('n_verif'),blank?20:0],['Estado',blank?'Abierta / En tratamiento / Cerrada':g('n_est'),B],['Fecha de cierre',d('n_cierre'),B]].filter(r=>blank||r[1]));
+ const FR=blank?{}:D.firmas||{};
+ S.sec('6. Firmas');S.firmas([['Detectada por',g('n_det'),FR.a],['Responsable de la acción',g('n_racc'),FR.b],['Cierre / verificación','',FR.c]]);
+ S.pie();return doc;
+}
+
+// ---------- Descargas ----------
+let dl=null;
+try{if(window.claude&&claude.use)claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
+async function descarga(make,name,m){m.textContent='Preparando…';
+ try{const data=make();
+  if(dl){await dl.save({filename:name,data});m.textContent='Guardado: '+name;return}
+  const blob=data instanceof Blob?data:new Blob([data],{type:name.endsWith('.csv')?'text/csv;charset=utf-8':name.endsWith('.json')?'application/json':'application/octet-stream'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  m.textContent='Descargado: '+name}
+ catch(e){const c=e&&e.code;m.textContent=c==='declined'?'Descarga cancelada.':c==='host_unavailable'?'Esta app no puede guardar archivos. Abre la página en el navegador o en el ordenador.':c==='rate_limited'?'Espera un momento y vuelve a pulsar.':'No se ha podido generar el archivo. Prueba otra vez.';if(!c)console.error(e)}}
+const limpio=s=>(s||'documento').replace(/[^A-Za-z0-9_-]+/g,'-');
+function pdfOk(m){if(!window.jspdf){m.textContent='No se ha podido cargar el generador de PDF. Recarga la página.';return false}return true}
+$('genI').addEventListener('click',()=>{const m=$('msgI');if(!pdfOk(m))return;descarga(()=>pdfInforme().output('blob'),limpio(cur.i.f.i_num)+'.pdf',m)});
+$('genN').addEventListener('click',()=>{const m=$('msgN');if(!pdfOk(m))return;if(!(cur.n.f.n_desc||'').trim()){m.textContent='Escribe al menos la descripción de la no conformidad.';return}descarga(()=>pdfNC(false).output('blob'),limpio(cur.n.f.n_num)+'.pdf',m)});
+$('blank').addEventListener('click',()=>{const m=$('msgN');if(!pdfOk(m))return;descarga(()=>pdfNC(true).output('blob'),'ficha-no-conformidad-en-blanco.pdf',m)});
+
+// ---------- Inicio ----------
+pintaLogo();
+(async()=>{try{docs=(await dbAll())||[]}catch(e){docs=[]}
+ const last=t=>docs.filter(d=>d.type===t).sort((a,b)=>b.upd-a.upd)[0];
+ const li=last('i'),ln=last('n');
+ cur.i=li?JSON.parse(JSON.stringify(li)):nuevoI(!docs.length);
+ cur.n=ln?JSON.parse(JSON.stringify(ln)):nuevoN();
+ aForm('i');aForm('n');badge();vista();
+ if(!await db())$('iSaved').textContent='Este navegador no permite guardar: descarga los PDF antes de cerrar.';
+})();
+}
+</script>
+</body>
+</html>

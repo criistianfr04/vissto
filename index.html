@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vissto · Informes de inspección y no conformidades desde el móvil</title>
+<meta name="description" content="Haz informes de inspección con fotos, checklists y firmas, y fichas de no conformidad en PDF desde el móvil. Gratis, sin registro y tus datos se quedan en tu dispositivo.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<style>
+.hero{background:var(--band);color:#fff;padding:36px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.hero p{color:#c9d3ec;font-size:19px}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.hero small{display:block;margin-top:14px;color:#9fb0d6;font-size:14px}
+.paper{background:#fff;color:#1e263c;border-radius:10px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:rotate(1.5deg);font-size:12px;line-height:1.35}
+.paper .hd{display:flex;justify-content:space-between;border-bottom:2px solid #0b1f4b;padding-bottom:8px;margin-bottom:10px}
+.paper .hd b{color:#0b1f4b}
+.paper h4{margin:0 0 4px;font-size:16px;color:#0b1f4b}
+.paper .kv{display:grid;grid-template-columns:90px 1fr;border:1px solid #d6dceb;margin:8px 0}
+.paper .kv span{padding:4px 6px;border-bottom:1px solid #d6dceb}.paper .kv span:nth-child(odd){background:#eef1f7;color:#5a6683;font-weight:600}
+.paper .ph{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.paper .ph div{border-radius:6px;aspect-ratio:4/3;background:linear-gradient(#e9e4da 70%,#b7aa95 70%);position:relative}
+.paper .ph div::after{content:"";position:absolute;left:38%;top:12%;width:24%;height:55%;border:3px solid #ff2d55;border-radius:50%}
+.paper .ph div:first-child::after{display:none}
+.chip{display:inline-block;color:#fff;border-radius:4px;padding:1px 6px;font-weight:700;font-size:10px}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.sig div{border:1px solid #d6dceb;height:38px;padding:4px;color:#5a6683;font-size:10px}
+@media(max-width:780px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.paper{transform:none}}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.feat div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.feat h3{margin:0 0 6px;font-size:19px}.feat p{margin:0;color:var(--soft);font-size:16px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:20px;padding:0;list-style:none}
+.steps li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 20px 20px 70px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding:0;list-style:none}
+.tags li{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px}
+.priv{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--ok);border-radius:14px;padding:22px;margin-top:28px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.res a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;color:var(--ink)}
+.res a b{display:block;font-size:18px;margin-bottom:4px}.res a span{color:var(--soft);font-size:15px}
+section{padding:12px 0}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="./"><span class="mark">V</span>Vissto</a>
+<nav><a href="#funciones">Funciones</a><a href="plantilla-no-conformidad.html">Plantilla de NC</a><a href="informe-de-inspeccion-con-fotos.html">Cómo hacer un informe</a><a href="checklists-de-inspeccion.html">Checklists</a></nav></div></header>
+
+<div class="hero"><div class="wrap">
+<div>
+<h1>Informes de inspección y no conformidades, desde el móvil</h1>
+<p>Haz fotos, marca el defecto, rellena la checklist y firma con el dedo. Vissto te da un PDF profesional con el logo de tu empresa en un par de minutos.</p>
+<div class="row"><a class="btn" href="app.html">Empezar gratis</a><a class="btn alt" href="plantilla-no-conformidad.html">Ver plantilla de NC</a></div>
+<small>Sin registro. Tus datos se guardan solo en tu dispositivo.</small>
+</div>
+<div class="paper" aria-hidden="true">
+<div class="hd"><b>Tu empresa</b><span>INFORME DE INSPECCIÓN · INF-2026-014</span></div>
+<h4>Inspección de acabados en planta 2</h4>
+<div class="kv"><span>Fecha y hora</span><span>12/12/2026, de 9:00 a 11:30 h</span><span>Ubicación</span><span>Planta 2, zona norte</span><span>Resultado</span><span><i class="chip" style="background:#1f9d55">6 conformes</i> <i class="chip" style="background:#d7263d">1 defecto grave</i></span></div>
+<div class="ph"><div></div><div></div></div>
+<div class="sig"><div>Inspector</div><div>Cliente / receptor</div></div>
+</div>
+</div></div>
+
+<main class="wrap">
+<section id="funciones">
+<h2>Todo lo que necesitas para inspeccionar</h2>
+<div class="feat">
+<div><h3>Informes con fotos</h3><p>Cada foto lleva zona, hora, estado y observación. El PDF incluye la tabla de hallazgos y el reportaje fotográfico.</p></div>
+<div><h3>No conformidades</h3><p>Ficha completa de NC con 7 plantillas: material dañado, trabajo fuera de plano, seguridad, documentación y más.</p></div>
+<div><h3>Registro de NC</h3><p>Todas tus NC con su estado y las vencidas marcadas. Exporta el registro a Excel con un botón.</p></div>
+<div><h3>Checklists por sector</h3><p>Listas para recepción de material, obra, seguridad, electricidad, fotovoltaica, mantenimiento y entrega.</p></div>
+<div><h3>Marcas sobre la foto</h3><p>Rodea el defecto con un círculo, una flecha o un recuadro antes de añadirlo al informe.</p></div>
+<div><h3>Firma con el dedo</h3><p>Firman el inspector y el cliente en la pantalla, y las firmas salen en el PDF.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Cómo funciona</h2>
+<ol class="steps">
+<li><b>Pon tus datos una vez.</b> Nombre de la empresa, logo y color. Se quedan guardados.</li>
+<li><b>Inspecciona.</b> Rellena la checklist, haz fotos y apunta lo que ves. Todo se guarda solo.</li>
+<li><b>Descarga el PDF.</b> Con portada, hallazgos, fotos, conclusiones y firmas, listo para enviar.</li>
+</ol>
+</section>
+
+<section>
+<h2>Para cualquier sector</h2>
+<ul class="tags"><li>Construcción y reformas</li><li>Instalaciones eléctricas</li><li>Energía solar</li><li>Mantenimiento</li><li>Industria</li><li>Prevención y seguridad</li><li>Recepción de materiales</li><li>Calidad ISO 9001</li></ul>
+<div class="priv"><h3 style="margin-top:0">Tus datos son tuyos</h3><p style="margin:0">Vissto funciona en tu navegador. Tus informes, fotos y firmas no se suben a ningún servidor: se guardan en tu dispositivo. Desde «Mis documentos» puedes descargar una copia de seguridad cuando quieras.</p></div>
+</section>
+
+<section>
+<h2>Plantillas y guías gratis</h2>
+<div class="res">
+<a href="plantilla-no-conformidad.html"><b>Plantilla de no conformidad</b><span>Qué campos debe tener una NC, un ejemplo rellenado y la ficha en blanco en PDF.</span></a>
+<a href="informe-de-inspeccion-con-fotos.html"><b>Cómo hacer un informe de inspección</b><span>La estructura de un buen informe y consejos para las fotos.</span></a>
+<a href="checklists-de-inspeccion.html"><b>Checklists de inspección</b><span>Puntos de control para recepción, obra, seguridad, electricidad y más.</span></a>
+</div>
+</section>
+
+<div class="cta"><p><b>Prueba Vissto ahora.</b> Es gratis y no hace falta registrarse.</p><a class="btn" href="app.html">Abrir Vissto</a></div>
+</main>
+
+<footer class="site"><div class="wrap"><span>© 2026 Vissto</span><span><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a></span></div></footer>
+</body>
+</html>
