@@ -18,10 +18,10 @@
 <h2>Qué datos se guardan y dónde</h2>
 <p>Los informes, no conformidades, fotos, firmas, el logo y los datos de tu empresa se guardan en el almacenamiento local de tu navegador (localStorage e IndexedDB). No se envían a ningún servidor del titular, que no puede verlos. Si borras los datos del navegador, se pierden: usa la copia de seguridad de «Mis documentos».</p>
 <h2>Redacción con IA</h2>
-<p>Si pulsas un botón «con IA», el texto de ese apartado (tus notas, la zona y el estado) se envía a nuestro servidor en Supabase (Unión Europea) y de ahí a la IA de Anthropic para redactarlo. No se envían fotos ni firmas. Para limitar el uso diario se guarda un código cifrado derivado de tu conexión, nunca tu dirección IP, y se borra la información de uso cada día. No uses la IA si el texto contiene datos personales o confidenciales.</p>
+<p>Si pulsas un botón «con IA», el texto de ese apartado (tus notas, la zona y el estado) se envía a nuestro servidor en Supabase (Unión Europea) y de ahí al servicio de IA de Cloudflare (Workers AI) para redactarlo. No se envían fotos ni firmas. Para limitar el uso diario se guarda un código cifrado derivado de tu conexión, nunca tu dirección IP, y se borra la información de uso cada día. No uses la IA si el texto contiene datos personales o confidenciales.</p>
 <h2>Servicios de terceros</h2>
 <ul>
-<li><b>Anthropic</b> genera los textos cuando usas la redacción con IA.</li>
+<li><b>Cloudflare Workers AI</b> genera los textos cuando usas la redacción con IA.</li>
 <li><b>Supabase</b> aloja el servidor que conecta con la IA.</li>
 <li><b>GitHub Pages</b> aloja la web. Como cualquier servidor, puede registrar datos técnicos de la conexión, como la dirección IP. Consulta la política de privacidad de GitHub.</li>
 <li><b>cdnjs (Cloudflare)</b> sirve la librería que genera los PDF. Al cargarla, tu navegador se conecta a sus servidores.</li>
