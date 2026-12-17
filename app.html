@@ -137,6 +137,10 @@ details.card summary{cursor:pointer;font-family:system-ui,-apple-system,"Segoe U
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .acts button{padding:6px 10px;font-size:14px}
 .acts .nc{border-color:var(--acc);color:var(--acc);font-weight:600}
+.ia{border-color:#6b4bd6;color:#6b4bd6;font-weight:600}
+.ia:disabled{opacity:.6}
+.iamsg{font-size:14px;color:var(--soft);margin:6px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.iamsg button{min-height:36px;padding:4px 10px;font-size:14px}
 @media(max-width:600px){.foto{grid-template-columns:minmax(0,1fr)}.f2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.f2 input[type=time]{grid-column:1/-1}}
 .empty{color:var(--soft);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}
 </style>
@@ -163,6 +167,7 @@ details.card summary{cursor:pointer;font-family:system-ui,-apple-system,"Segoe U
 <h2>Resumen, conclusiones y firmas</h2>
 <div class="res" id="res"></div>
 <div class="grid">
+<div class="full"><button type="button" class="ia" id="iaConcl">Redactar conclusiones con IA</button><p class="iamsg" id="iam-concl" aria-live="polite"></p></div>
 <label class="full">Conclusiones<textarea id="i_concl" data-k="i" rows="3"></textarea></label>
 <label class="full">Recomendaciones y próximos pasos<textarea id="i_reco" data-k="i" rows="3"></textarea></label>
 <label>Nombre del cliente / receptor<input id="i_firma2" data-k="i" placeholder="Quien recibe el informe"></label>
@@ -195,7 +200,8 @@ details.card summary{cursor:pointer;font-family:system-ui,-apple-system,"Segoe U
 <label>Proceso o actividad afectada<input id="n_proc" data-k="n"></label>
 <label>Responsable (empresa o persona)<input id="n_resp" data-k="n"></label>
 <label class="full">Requisito incumplido (norma, plano, contrato, especificación)<input id="n_req" data-k="n"></label>
-<label class="full">Descripción de la no conformidad<textarea id="n_desc" data-k="n" rows="3"></textarea></label>
+<label class="full">Descripción de la no conformidad<textarea id="n_desc" data-k="n" rows="3" placeholder="Escribe unas notas y pulsa «Redactar con IA»"></textarea></label>
+<div class="full"><button type="button" class="ia" id="iaDesc">Redactar descripción con IA</button><p class="iamsg" id="iam-desc" aria-live="polite"></p></div>
 </div>
 </section>
 
@@ -210,6 +216,8 @@ details.card summary{cursor:pointer;font-family:system-ui,-apple-system,"Segoe U
 
 <section class="card">
 <h2>Tratamiento y cierre</h2>
+<button type="button" class="ia" id="iaNC">Proponer tratamiento con IA</button><p class="iamsg" id="iam-nc" aria-live="polite"></p>
+<p class="note" style="margin-bottom:12px">La IA propone el requisito, la acción inmediata, la causa y la acción correctiva a partir de la descripción. Revísalo siempre.</p>
 <div class="grid">
 <label class="full">Acción inmediata (corrección)<textarea id="n_inm" data-k="n" rows="2"></textarea></label>
 <label class="full">Análisis de causa<textarea id="n_causa" data-k="n" rows="2"></textarea></label>
@@ -427,7 +435,7 @@ function pintaFotos(){const F=cur.i.fotos;
     <select data-i="${i}" data-f="estado" aria-label="Estado de la foto ${i+1}">${ESTADOS.map(x=>`<option value="${x.k}"${x.k===f.estado?' selected':''}>${x.t}</option>`).join('')}</select>
     <input type="time" data-i="${i}" data-f="hora" aria-label="Hora de la foto ${i+1}" value="${esc(f.hora)}"></div>
    <textarea data-i="${i}" data-f="obs" aria-label="Observación de la foto ${i+1}" placeholder="Qué se ve y qué hay que hacer">${esc(f.obs)}</textarea>
-   <div class="acts"><button type="button" data-a="mark" data-i="${i}">Marcar</button><button type="button" data-a="up" data-i="${i}" ${i===0?'disabled':''}>Subir</button><button type="button" data-a="down" data-i="${i}" ${i===F.length-1?'disabled':''}>Bajar</button><button type="button" data-a="del" data-i="${i}">Quitar</button><button type="button" class="nc" data-a="nc" data-i="${i}">Abrir NC</button></div>
+   <div class="acts"><button type="button" data-a="mark" data-i="${i}">Marcar</button><button type="button" data-a="up" data-i="${i}" ${i===0?'disabled':''}>Subir</button><button type="button" data-a="down" data-i="${i}" ${i===F.length-1?'disabled':''}>Bajar</button><button type="button" data-a="del" data-i="${i}">Quitar</button><button type="button" class="ia" data-a="ia" data-i="${i}">Redactar con IA</button><button type="button" class="nc" data-a="nc" data-i="${i}">Abrir NC</button></div><p class="iamsg" id="iam-${i}" aria-live="polite"></p>
   </div></div>`}).join(''):'<div class="empty">Todavía no hay fotos. Pulsa «Añadir fotos».</div>';
  pintaRes()}
 function pintaRes(){const F=cur.i.fotos;$('res').innerHTML=ESTADOS.map(e=>`<div><b style="color:${e.c}">${F.filter(f=>f.estado===e.k).length}</b>${e.t}</div>`).join('')}
@@ -435,6 +443,7 @@ $('fotos').addEventListener('input',ev=>{const t=ev.target;if(!t.dataset.f)retur
 $('fotos').addEventListener('change',ev=>{if(ev.target.dataset.f==='estado'){pintaFotos();sucio('i')}});
 $('fotos').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const F=cur.i.fotos,i=+b.dataset.i,a=b.dataset.a;
  if(a==='mark'){editar(F[i],()=>{pintaFotos();sucio('i')});return}
+ if(a==='ia'){iaObs(i);return}
  if(a==='nc'){const f=F[i];abrirNC({desc:(f.obs||'')+(f.zona?' (Zona: '+f.zona+')':''),zona:f.zona,hora:f.hora,grave:f.estado==='grave',foto:f});return}
  if(a==='del')F.splice(i,1);
  if(a==='up'&&i>0)[F[i-1],F[i]]=[F[i],F[i-1]];
@@ -565,6 +574,31 @@ function vista(){let v=location.hash.slice(1);if(!VISTAS.includes(v))v='informe'
  $('empresaCard').hidden=!(v==='informe'||v==='nc');
  if(v==='registro')pintaRegistro();if(v==='docs')pintaDocs()}
 window.addEventListener('hashchange',async()=>{await flush();vista()});
+
+
+// ---------- IA ----------
+const IA_URL='https://ikfnnbgpiprcpejcahbv.supabase.co/functions/v1/ia';
+const IA_ERR={ia_no_configurada:'La IA todavía no está activada. Vuelve a probar más tarde.',limite_diario:'Has usado las redacciones con IA de hoy. Mañana tendrás más.',limite_total:'La IA ha llegado a su límite de hoy. Prueba mañana.',origen_no_permitido:'La IA solo funciona desde la web de Vissto.',datos:'Escribe algo más de texto antes de pedir ayuda a la IA.'};
+async function ia(tipo,texto){const r=await fetch(IA_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tipo,texto})});let j={};try{j=await r.json()}catch(e){}if(!r.ok||!j.ok)throw new Error(IA_ERR[j.error]||'La IA no ha podido responder. Prueba otra vez.');return j}
+function iaMsg(id,txt,undo){const p=$(id);if(!p)return;p.textContent=txt;if(undo){const b=document.createElement('button');b.type='button';b.textContent='Deshacer';b.addEventListener('click',()=>{undo();p.textContent='Cambio deshecho.'});p.appendChild(b)}}
+async function iaRun(btn,msgId,fn){btn.disabled=true;const t=btn.textContent;btn.textContent='Redactando…';iaMsg(msgId,'');try{await fn()}catch(e){iaMsg(msgId,e.message)}btn.disabled=false;btn.textContent=t}
+function iaObs(i){const f=cur.i.fotos[i];const btn=document.querySelector(`#fotos button[data-a=ia][data-i="${i}"]`);
+ if(!(f.obs||'').trim()){iaMsg('iam-'+i,'Escribe primero unas notas en la observación (por ejemplo: «fisura tabique 80 cm»).');return}
+ iaRun(btn,'iam-'+i,async()=>{const prev=f.obs;const j=await ia('obs',`Notas: ${f.obs}\nZona: ${f.zona||'-'}\nEstado: ${est(f.estado).t}\nTipo de inspección: ${cur.i.f.i_tipo||''}`);
+  f.obs=j.texto;sucio('i');pintaFotos();iaMsg('iam-'+i,'Texto redactado por la IA. Revísalo.',()=>{f.obs=prev;sucio('i');pintaFotos()})})}
+function setF(t,map){const prev={};for(const k in map){prev[k]=cur[t].f[k]||'';cur[t].f[k]=map[k];$(k).value=map[k]}sucio(t);return()=>{for(const k in prev){cur[t].f[k]=prev[k];$(k).value=prev[k]}sucio(t)}}
+$('iaDesc').addEventListener('click',e=>{const d=(cur.n.f.n_desc||'').trim();if(!d){iaMsg('iam-desc','Escribe primero unas notas en la descripción.');return}
+ iaRun(e.currentTarget,'iam-desc',async()=>{const f=cur.n.f;const j=await ia('desc',`Notas: ${d}\nUbicación: ${f.n_ubic||'-'}\nProceso: ${f.n_proc||'-'}\nOrigen: ${f.n_orig||'-'}`);
+  iaMsg('iam-desc','Descripción redactada por la IA. Revísala.',setF('n',{n_desc:j.texto}))})});
+$('iaNC').addEventListener('click',e=>{const d=(cur.n.f.n_desc||'').trim();if(!d){iaMsg('iam-nc','Escribe primero la descripción de la no conformidad.');return}
+ iaRun(e.currentTarget,'iam-nc',async()=>{const f=cur.n.f;const j=await ia('nc',`Descripción: ${d}\nClasificación: ${f.n_clas||'-'}\nProceso: ${f.n_proc||'-'}\nUbicación: ${f.n_ubic||'-'}`);const x=j.datos||{};
+  const m={n_inm:x.accion_inmediata||'',n_causa:x.causa||'',n_corr:x.accion_correctiva||''};if(!(f.n_req||'').trim()&&x.requisito)m.n_req=x.requisito;
+  iaMsg('iam-nc','Tratamiento propuesto por la IA. Revísalo y ajústalo.',setF('n',m))})});
+$('iaConcl').addEventListener('click',e=>{const D=cur.i;if(!D.fotos.length&&!(D.check||[]).length){iaMsg('iam-concl','Añade primero fotos o una lista de comprobación.');return}
+ const hall=D.fotos.map((f,i)=>`Foto ${i+1} (${f.zona||'sin zona'}): ${est(f.estado).t}. ${f.obs||''}`).join('\n');
+ const ck=(D.check||[]).map(c=>`- ${c.t}: ${RES[c.r||''].t}${c.c?' ('+c.c+')':''}`).join('\n');
+ iaRun(e.currentTarget,'iam-concl',async()=>{const j=await ia('concl',`Inspección: ${D.f.i_tit||''} (${D.f.i_tipo||''})\nObjeto: ${D.f.i_obj||'-'}\nHallazgos:\n${hall||'-'}\nLista de comprobación:\n${ck||'-'}`);const x=j.datos||{};
+  iaMsg('iam-concl','Conclusiones redactadas por la IA. Revísalas.',setF('i',{i_concl:x.conclusiones||'',i_reco:x.recomendaciones||''}))})});
 
 // ---------- PDF ----------
 const W=210,H=297,M=14,TOP=29,BOT=H-17;
