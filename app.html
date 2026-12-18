@@ -137,6 +137,11 @@ details.card summary{cursor:pointer;font-family:system-ui,-apple-system,"Segoe U
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .acts button{padding:6px 10px;font-size:14px}
 .acts .nc{border-color:var(--acc);color:var(--acc);font-weight:600}
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.exi{position:relative}.exi img{aspect-ratio:1/1!important}
+.exi button{position:absolute;top:3px;right:3px;min-height:28px;width:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:0;font-size:16px;line-height:1}
+.exadd{border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;cursor:pointer;font-size:14px;font-weight:600;color:var(--soft);text-align:center;padding:4px}
+.exadd input{display:none}
 .ia{border-color:#6b4bd6;color:#6b4bd6;font-weight:600}
 .ia:disabled{opacity:.6}
 .iamsg{font-size:14px;color:var(--soft);margin:6px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -429,8 +434,9 @@ $('iDup').addEventListener('click',()=>duplicar('i'));$('nDup').addEventListener
 function pintaFotos(){const F=cur.i.fotos;
  $('cuenta').textContent=F.length+(F.length===1?' foto':' fotos');
  $('fotos').innerHTML=F.length?F.map((f,i)=>{const e=est(f.estado);return `
- <div class="foto"><img src="${f.src}" alt="Foto ${i+1}" data-a="mark" data-i="${i}">
-  <div><div class="n"><span class="dot" style="background:${e.c}"></span>Foto ${i+1}</div>
+ <div class="foto"><div><img src="${f.src}" alt="Foto ${i+1}" data-a="mark" data-i="${i}">
+  <div class="ex">${(f.extra||[]).map((x,j)=>`<div class="exi"><img src="${x.src}" alt="Foto ${i+1}, vista ${j+2}" data-a="xmark" data-i="${i}" data-j="${j}"><button type="button" data-a="xdel" data-i="${i}" data-j="${j}" aria-label="Quitar vista ${j+2}">×</button></div>`).join('')}${(f.extra||[]).length<5?`<label class="exadd">+ Otra foto de este sitio<input type="file" accept="image/*" multiple data-add="${i}"></label>`:''}</div></div>
+  <div><div class="n"><span class="dot" style="background:${e.c}"></span>Hallazgo ${i+1}${(f.extra||[]).length?` <small style="font-weight:400;color:var(--soft);font-size:14px">(${(f.extra||[]).length+1} fotos)</small>`:''}</div>
    <div class="f2"><input data-i="${i}" data-f="zona" aria-label="Zona de la foto ${i+1}" placeholder="Zona" value="${esc(f.zona)}">
     <select data-i="${i}" data-f="estado" aria-label="Estado de la foto ${i+1}">${ESTADOS.map(x=>`<option value="${x.k}"${x.k===f.estado?' selected':''}>${x.t}</option>`).join('')}</select>
     <input type="time" data-i="${i}" data-f="hora" aria-label="Hora de la foto ${i+1}" value="${esc(f.hora)}"></div>
@@ -440,9 +446,15 @@ function pintaFotos(){const F=cur.i.fotos;
  pintaRes()}
 function pintaRes(){const F=cur.i.fotos;$('res').innerHTML=ESTADOS.map(e=>`<div><b style="color:${e.c}">${F.filter(f=>f.estado===e.k).length}</b>${e.t}</div>`).join('')}
 $('fotos').addEventListener('input',ev=>{const t=ev.target;if(!t.dataset.f)return;ev.stopPropagation();cur.i.fotos[+t.dataset.i][t.dataset.f]=t.value;sucio('i')});
-$('fotos').addEventListener('change',ev=>{if(ev.target.dataset.f==='estado'){pintaFotos();sucio('i')}});
+$('fotos').addEventListener('change',async ev=>{const t=ev.target;
+ if(t.dataset.add!=null){const f=cur.i.fotos[+t.dataset.add];f.extra=f.extra||[];$('msgI').textContent='Cargando fotos…';
+  for(const fl of t.files){if(f.extra.length>=5)break;const r=await carga(fl,1600);if(r)f.extra.push({src:r.src,fmt:r.fmt,w:r.w,h:r.h})}
+  t.value='';$('msgI').textContent='';pintaFotos();sucio('i');return}
+ if(t.dataset.f==='estado'){pintaFotos();sucio('i')}});
 $('fotos').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const F=cur.i.fotos,i=+b.dataset.i,a=b.dataset.a;
  if(a==='mark'){editar(F[i],()=>{pintaFotos();sucio('i')});return}
+ if(a==='xmark'){editar(F[i].extra[+b.dataset.j],()=>{pintaFotos();sucio('i')});return}
+ if(a==='xdel'){F[i].extra.splice(+b.dataset.j,1);pintaFotos();sucio('i');return}
  if(a==='ia'){iaObs(i);return}
  if(a==='nc'){const f=F[i];abrirNC({desc:(f.obs||'')+(f.zona?' (Zona: '+f.zona+')':''),zona:f.zona,hora:f.hora,grave:f.estado==='grave',foto:f});return}
  if(a==='del')F.splice(i,1);
@@ -481,7 +493,7 @@ $('plant').addEventListener('change',e=>{const p=PLANTILLAS[+e.target.value];if(
  if(!cur.n.f.n_det){cur.n.f.n_det=val('autor');$('n_det').value=cur.n.f.n_det}sucio('n')});
 async function abrirNC(o){await flush();const d=nuevoN();const fi=cur.i.f;
  Object.assign(d.f,{n_desc:o.desc||'',n_ubic:[fi.i_ubic,o.zona].filter(Boolean).join(' - '),n_proy:fi.i_proy||'',n_cli:fi.i_cli||'',n_fecha:fi.i_fecha||hoy(),n_hora:o.hora||ahora(),n_clas:o.grave?'Mayor':'Menor',n_from:fi.i_num||''});
- if(o.foto)d.fotos=[{src:o.foto.src,fmt:o.foto.fmt,w:o.foto.w,h:o.foto.h,pie:o.zona||''}];
+ if(o.foto)d.fotos=[o.foto,...(o.foto.extra||[])].map((x,j)=>({src:x.src,fmt:x.fmt,w:x.w,h:x.h,pie:(o.zona||'')+(o.foto.extra&&o.foto.extra.length?' (vista '+(j+1)+')':'')}));
  cur.n=d;aForm('n');await guardar('n');location.hash='#nc';window.scrollTo(0,0);$('msgN').textContent='NC '+d.f.n_num+' creada desde el informe. Completa el resto.'}
 
 // ---------- Firmas ----------
@@ -683,10 +695,11 @@ function pdfInforme(){
  // Fotos
  if(F.length){S.nueva();SN('Reportaje fotográfico')}
  const slot=(BOT-TOP-10)/2;
- F.forEach((f,i)=>{if(i>0&&i%2===0)S.nueva();const t0=i%2===0?S.y:S.y+slot;const boxW=W-2*M,boxH=slot-34;const k=Math.min(boxW/f.w,boxH/f.h),iw=f.w*k,ih=f.h*k;
-  doc.addImage(f.src,'JPEG',M+(boxW-iw)/2,t0,iw,ih);
+ F.forEach((f,i)=>{if(i>0&&i%2===0)S.nueva();const t0=i%2===0?S.y:S.y+slot;const boxW=W-2*M,boxH=slot-34;
+  const imgs=[f,...(f.extra||[])],n=imgs.length,cols=n===1?1:n<=4?2:3,rows=Math.ceil(n/cols),gp=3,cw=(boxW-gp*(cols-1))/cols,chh=(boxH-gp*(rows-1))/rows;
+  imgs.forEach((im,j)=>{const cx=M+(j%cols)*(cw+gp),cy=t0+Math.floor(j/cols)*(chh+gp),k=Math.min(cw/im.w,chh/im.h),iw=im.w*k,ih=im.h*k;doc.addImage(im.src,'JPEG',cx+(cw-iw)/2,cy+(chh-ih)/2,iw,ih)});
   const ty=t0+boxH+6;const e=est(f.estado);
-  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...col());doc.text('Foto '+(i+1)+(f.zona?' · '+f.zona:'')+(f.hora?' · '+f.hora+' h':''),M,ty);
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...col());doc.text('Foto '+(i+1)+((f.extra||[]).length?' ('+((f.extra||[]).length+1)+' vistas)':'')+(f.zona?' · '+f.zona:'')+(f.hora?' · '+f.hora+' h':''),M,ty);
   chip(doc,W-M-chipW(doc,e.t),ty,e);
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);doc.text(doc.splitTextToSize(f.obs||'Sin observaciones.',boxW).slice(0,4),M,ty+6);
   const mk=marcas[i];if(mk){const cp=doc.getCurrentPageInfo().pageNumber;doc.setPage(mk.p);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...INK);doc.text(String(cp),mk.x,mk.y);doc.setPage(cp)}});
